@@ -13,6 +13,13 @@ public sealed partial class ChartModel : ObservableObject
     [ObservableProperty]
     public partial string YAxisTitle { get; set; } = "";
 
+    /// <summary>
+    /// Gets or sets whether the wavelength color strip is displayed below the chart.
+    /// Only meaningful when the x-axis shows wavelength in nm.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool ShowSpectrumStrip { get; set; }
+
     [ObservableProperty]
     public partial double XMinimum { get; set; }
 
@@ -72,12 +79,25 @@ public sealed partial class ChartModel : ObservableObject
 
     public void AutoscaleYAxis()
     {
-        if (XValues.Count == 0 || YValues.Count == 0)
+        List<double> visibleY = [];
+        int count = Math.Min(XValues.Count, YValues.Count);
+
+        for (int i = 0; i < count; i++)
+        {
+            double x = XValues[i];
+            double y = YValues[i];
+
+            if (x >= XMinimum && x <= XMaximum && double.IsFinite(y))
+            {
+                visibleY.Add(y);
+            }
+        }
+        if (visibleY.Count == 0)
         {
             return;
         }
 
-        (YMinimum, YMaximum) = GetRangeWithPadding(YValues);
+        (YMinimum, YMaximum) = GetRangeWithPadding(visibleY);
     }
 
     private static (double Minimum, double Maximum) GetRangeWithPadding(IReadOnlyList<double> values, double paddingFraction = 0.05)

@@ -32,8 +32,14 @@ public sealed partial class MeasurementDataSet : ObservableObject
 
     public void FreezeLive()
     {
-        if (Live is null || Live.Count == 0)
+        if (Live is null)
         {
+            return;
+        }
+
+        if (Live.Count == 0)
+        {
+            Live = null;
             return;
         }
 

@@ -1,4 +1,6 @@
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
+using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace App.Models;
@@ -16,14 +18,6 @@ public sealed class WideTableRow
     public ObservableCollection<TableCell> Cells { get; } = [];
 }
 
-public sealed partial class TableRow(string xValue, string yValue) : ObservableObject
-{
-    [ObservableProperty]
-    public partial string XValue { get; set; } = xValue;
-    [ObservableProperty]
-    public partial string YValue { get; set; } = yValue;
-}
-
 public sealed record TableColumn(string Header, Color Color);
 
 
@@ -37,15 +31,19 @@ public sealed record TableColumn(string Header, Color Color);
 /// </summary>
 public sealed partial class WideMeasurementTable : ObservableObject
 {
-    private const int MaxArchivedSeries = 10;
+    private readonly MeasurementDataSet _data;
+    private MeasurementSeries? _subscribedLive;
 
-    /// <summary>
-    /// Repeating color palette used for the live series and archived series columns.
-    /// </summary>
-    private static readonly Color[] SeriesColors = [Colors.Red, Colors.Green, Colors.Blue, Colors.DarkOrange, Colors.Purple, Colors.Teal];
+    public WideMeasurementTable(MeasurementDataSet data)
+    {
+        _data = data ?? throw new ArgumentNullException(nameof(data));
 
-    private string _liveXHeader = "";
-    private string _liveYHeader = "";
+        _data.Series.CollectionChanged += OnSeriesCollectionChanged;
+        _data.PropertyChanged += OnDataPropertyChanged;
+
+        SubscribeToLive();
+        RebuildColumns();
+    }
 
     /// <summary>
     /// Gets the column definitions displayed by the wide table.
@@ -64,27 +62,6 @@ public sealed partial class WideMeasurementTable : ObservableObject
     /// </summary>
     [ObservableProperty]
     public partial WideTableRow? SelectedWideRow { get; set; }
-
-    /// <summary>
-    /// Gets previously archived measurement series retained for comparison.
-    /// </summary>
-    public ObservableCollection<ArchivedTableSeries> ArchivedSeries { get; } = [];
-
-    /// <summary>
-    /// Gets the number of rows currently occupied by the live series.
-    /// </summary>
-    public int LiveRowCount { get; private set; }
-
-    /// <summary>
-    /// Sets the header text of the live series' x/y columns and rebuilds the column structure.
-    /// </summary>
-    public void SetLiveHeaders(string xHeader, string yHeader)
-    {
-        _liveXHeader = xHeader;
-        _liveYHeader = yHeader;
-
-        RebuildColumns();
-    }
 
     /// <summary>
     /// Ensures that the wide table contains at least the requested number of rows and initializes
@@ -106,66 +83,26 @@ public sealed partial class WideMeasurementTable : ObservableObject
     }
 
     /// <summary>
-    /// Writes one formatted x/y pair into the live series at the given row index, growing the
-    /// table if necessary. Does not update <see cref="LiveRowCount"/>; use <see cref="SetLiveRowCount"/>
-    /// or <see cref="AppendLiveRow"/> for that.
+    /// Returns the series in display order: the live series first (leftmost), then the frozen
+    /// series, newest first. Series number i occupies columns 2*i (x) and 2*i+1 (y).
     /// </summary>
-    public void WriteLiveCell(int rowIndex, string xValue, string yValue)
+    private List<MeasurementSeries> GetDisplayedSeries()
     {
-        EnsureRowCount(rowIndex + 1);
+        List<MeasurementSeries> displayed = [];
 
-        WideRows[rowIndex].Cells[0].Value = xValue;
-        WideRows[rowIndex].Cells[1].Value = yValue;
-    }
-
-    /// <summary>
-    /// Sets <see cref="LiveRowCount"/> directly, for callers that write a whole batch of rows
-    /// themselves (e.g. a full-spectrum sweep) via <see cref="WriteLiveCell"/>.
-    /// </summary>
-    public void SetLiveRowCount(int count)
-    {
-        LiveRowCount = count;
-    }
-
-    /// <summary>
-    /// Appends one formatted x/y pair to the live series.
-    /// </summary>
-    public void AppendLiveRow(string xValue, string yValue)
-    {
-        WriteLiveCell(LiveRowCount, xValue, yValue);
-        LiveRowCount++;
-    }
-
-    /// <summary>
-    /// Converts the current live series into an archived measurement series and resets the live-series state.
-    ///
-    /// An empty live series is ignored. When the archive limit is exceeded, the oldest retained series is removed.
-    /// </summary>
-    public void ArchiveLiveSeries()
-    {
-        if (LiveRowCount == 0)
+        // While FreezeLive() runs, the live series is briefly both Live and in Series.
+        // Show it only once.
+        if (_data.Live is not null && !_data.Series.Contains(_data.Live))
         {
-            return;
+            displayed.Add(_data.Live);
         }
 
-        List<TableRow> rows = new(LiveRowCount);
-
-        for (int i = 0; i < LiveRowCount; i++)
+        for (int i = _data.Series.Count - 1; i >= 0; i--)
         {
-            WideTableRow row = WideRows[i];
-            rows.Add(new TableRow(row.Cells[0].Value ?? "", row.Cells[1].Value ?? ""));
+            displayed.Add(_data.Series[i]);
         }
 
-        ArchivedSeries.Add(new ArchivedTableSeries(Guid.NewGuid(), DateTimeOffset.Now, _liveXHeader, _liveYHeader, rows));
-
-        if (ArchivedSeries.Count > MaxArchivedSeries)
-        {
-            ArchivedSeries.RemoveAt(0);
-        }
-
-        WideRows.Clear();
-        LiveRowCount = 0;
-        RebuildColumns();
+        return displayed;
     }
 
     /// <summary>
@@ -176,62 +113,87 @@ public sealed partial class WideMeasurementTable : ObservableObject
     /// </summary>
     private void RebuildColumns()
     {
+        List<MeasurementSeries> displayed = GetDisplayedSeries();
+
         Columns.Clear();
-        Columns.Add(new TableColumn(_liveXHeader, Colors.Black));
-        Columns.Add(new TableColumn(_liveYHeader, SeriesColors[0]));
 
-        for (int i = 0; i < ArchivedSeries.Count; i++)
+        foreach (MeasurementSeries series in displayed)
         {
-            ArchivedTableSeries series = ArchivedSeries[i];
-            Color color = SeriesColors[(i + 1) % SeriesColors.Length];
-
-            Columns.Add(new TableColumn(series.XColumnHeader, Colors.Black));
-            Columns.Add(new TableColumn(series.YColumnHeader, color));
+            Columns.Add(new TableColumn(series.XAxis.Header, Colors.Black));
+            Columns.Add(new TableColumn(series.YAxis.Header, series.Color));
         }
 
-        int columnCount = Columns.Count;
+        SelectedWideRow = null;
+        WideRows.Clear();
 
-        foreach (WideTableRow row in WideRows)
+        for (int i = 0; i < displayed.Count; i++)
         {
-            while (row.Cells.Count < columnCount)
-            {
-                row.Cells.Add(new TableCell { Color = Columns[row.Cells.Count].Color });
-            }
-
-            while (row.Cells.Count > columnCount)
-            {
-                row.Cells.RemoveAt(row.Cells.Count - 1);
-            }
+            WriteSeriesCells(i, displayed[i]);
         }
-
-        WriteArchivedCells();
     }
 
-    /// <summary>
-    /// Writes all retained archived series into their corresponding pairs of wide-table columns.
-    /// </summary>
-    private void WriteArchivedCells()
+    private void WriteSeriesCells(int seriesIndex, MeasurementSeries series)
     {
-        for (int s = 0; s < ArchivedSeries.Count; s++)
+        int xColumn = 2 * seriesIndex;
+        int yColumn = xColumn + 1;
+
+        EnsureRowCount(series.Count);
+
+        for (int row = 0; row < WideRows.Count; row++)
         {
-            ArchivedTableSeries series = ArchivedSeries[s];
-            int xColumn = 2 + s * 2;
-            int yColumn = xColumn + 1;
+            ObservableCollection<TableCell> cells = WideRows[row].Cells;
 
-            EnsureRowCount(series.Rows.Count);
-
-            for (int r = 0; r < series.Rows.Count; r++)
+            if (row < series.Count)
             {
-                WideRows[r].Cells[xColumn].Value = series.Rows[r].XValue;
-                WideRows[r].Cells[yColumn].Value = series.Rows[r].YValue;
+                cells[xColumn].Value = series.XAxis.FormatValue(series.XValues[row]);
+                cells[yColumn].Value = series.YAxis.FormatValue(series.YValues[row]);
+            }
+            else
+            {
+                cells[xColumn].Value = null;
+                cells[yColumn].Value = null;
             }
         }
     }
 
-    public sealed record ArchivedTableSeries(
-    Guid Id,
-    DateTimeOffset RecordedAt,
-    string XColumnHeader,
-    string YColumnHeader,
-    IReadOnlyList<TableRow> Rows);
+    private void OnSeriesCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        RebuildColumns();
+    }
+
+    private void OnDataPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(MeasurementDataSet.Live))
+        {
+            return;
+        }
+
+        SubscribeToLive();
+        RebuildColumns();
+    }
+
+    private void OnLiveDataChanged(object? sender, EventArgs e)
+    {
+        if (_data.Live is null)
+        {
+            return;
+        }
+
+        WriteSeriesCells(0, _data.Live);
+    }
+
+    private void SubscribeToLive()
+    {
+        if (_subscribedLive is not null)
+        {
+            _subscribedLive.DataChanged -= OnLiveDataChanged;
+        }
+
+        _subscribedLive = _data.Live;
+
+        if (_subscribedLive is not null)
+        {
+            _subscribedLive.DataChanged += OnLiveDataChanged;
+        }
+    }
 }

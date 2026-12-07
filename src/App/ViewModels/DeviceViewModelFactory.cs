@@ -9,11 +9,11 @@ namespace App.ViewModels;
 /// </summary>
 public static class DeviceViewModelFactory
 {
-    public static IDeviceMeasurementViewModel Create(DeviceManager deviceManager, WideMeasurementTable table, ChartModel chart, MeasurementDataSet data)
+    public static IDeviceMeasurementViewModel Create(DeviceManager deviceManager, ChartModel chart, MeasurementDataSet data)
     {
         if (deviceManager.CurrentSpectrometer is not null)
         {
-            return new SpectroVisMeasurementViewModel(deviceManager.CurrentSpectrometer, table, chart, data);
+            return new SpectroVisMeasurementViewModel(deviceManager.CurrentSpectrometer, chart, data);
         }
 
         throw new InvalidOperationException($"The selected device type '{deviceManager.CurrentDevice?.DeviceName}' is not supported by the measurement UI yet.");

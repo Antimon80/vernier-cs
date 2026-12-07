@@ -59,7 +59,6 @@ public sealed partial class SpectroVisMeasurementViewModel : ObservableObject, I
     /// </summary>
     private DateTimeOffset? _acquisitionStartedAt;
 
-    private readonly WideMeasurementTable _table;
     private readonly ChartModel _chart;
     private readonly MeasurementDataSet _data;
 
@@ -68,20 +67,10 @@ public sealed partial class SpectroVisMeasurementViewModel : ObservableObject, I
     /// </summary>
     private bool _disposed;
 
-    /// <summary>
-    /// Initializes the view model from the current spectrometer session and subscribes to 
-    /// spectrum and session-state updates.
-    /// </summary>
-    /// <param name="spectrometer">
-    /// Spectrometer whose measurement state is presented and controlled.
-    /// </param>
-    /// <param name="isMeasurementRunningProvider">
-    /// Callback that returns whether incoming spectra should currently be transferred to the display.
-    /// </param>
-    public SpectroVisMeasurementViewModel(ISpectrometer spectrometer, WideMeasurementTable table, ChartModel chart, MeasurementDataSet data)
+
+    public SpectroVisMeasurementViewModel(ISpectrometer spectrometer, ChartModel chart, MeasurementDataSet data)
     {
         _spectrometer = spectrometer ?? throw new ArgumentNullException(nameof(spectrometer));
-        _table = table ?? throw new ArgumentNullException(nameof(table));
         _chart = chart ?? throw new ArgumentNullException(nameof(chart));
         _data = data ?? throw new ArgumentNullException(nameof(data));
 
@@ -106,8 +95,6 @@ public sealed partial class SpectroVisMeasurementViewModel : ObservableObject, I
     public SpectrometerModel Model => _spectrometer.Model;
 
     public Spectrometer Spectrometer => (Spectrometer)_spectrometer;
-
-    public ChartModel Chart => _chart;
 
     /// <summary>
     /// Gets the operating modes presented by the operating-mode dialog,
@@ -154,12 +141,6 @@ public sealed partial class SpectroVisMeasurementViewModel : ObservableObject, I
 
     [ObservableProperty]
     public partial double DataPointValue { get; set; } = 0.0;
-
-    /// <summary>
-    /// Gets or sets whether the wavelength color strip should be displayed below the chart.
-    /// </summary>
-    [ObservableProperty]
-    public partial bool ShowSpectrumStrip { get; set; }
 
     [ObservableProperty]
     public partial Color InitializationStatusColor { get; set; } = Colors.Gray;
@@ -273,12 +254,11 @@ public sealed partial class SpectroVisMeasurementViewModel : ObservableObject, I
         AcquisitionMode = mode;
 
         RefreshChartConfiguration();
-        RefreshLiveSeries();
         RefreshAcquisitionModeEditFlags();
 
         if (IsMeasurementRunning && DisplayedSpectrum is not null && mode == AcquisitionMode.FullSpectrum)
         {
-            UpdateTable(DisplayedSpectrum);
+            RecordSpectrum(DisplayedSpectrum);
         }
     }
 
@@ -320,10 +300,6 @@ public sealed partial class SpectroVisMeasurementViewModel : ObservableObject, I
         }
 
         double y = GetYValueAtSelectedWavelength(DisplayedSpectrum);
-
-        (SeriesAxis xAxis, SeriesAxis yAxis) = GetLiveSeriesAxis();
-
-        _table.AppendLiveRow(xAxis.FormatValue(value), yAxis.FormatValue(y));
         _data.Live?.Append(value, y);
 
     }
@@ -355,7 +331,6 @@ public sealed partial class SpectroVisMeasurementViewModel : ObservableObject, I
         CanEditIntegrationTime = CanEditIntegrationTimeForCurrentMode();
         RefreshAcquisitionModeEditFlags();
 
-        RefreshLiveSeries();
         RefreshCurrentOperatingMode();
         RefreshStatusIndicators();
 
@@ -363,7 +338,7 @@ public sealed partial class SpectroVisMeasurementViewModel : ObservableObject, I
         // independent of recording state, so writing into the table must stay gated separately.
         if (IsMeasurementRunning && DisplayedSpectrum is not null && AcquisitionMode == AcquisitionMode.FullSpectrum)
         {
-            UpdateFullSpectrumTable(DisplayedSpectrum);
+            RecordFullSpectrum(DisplayedSpectrum);
         }
     }
 
@@ -384,9 +359,7 @@ public sealed partial class SpectroVisMeasurementViewModel : ObservableObject, I
     }
 
     /// <summary>
-    /// Converts the current live table values into an archived measurement series and resets the live-series state.
-    ///
-    /// Empty live series are ignored. When the archive limit is exceeded, the oldest retained series is removed.
+    /// Stops recording incoming spectra. Freezing the live series is done by the generic view model.
     /// </summary>
     public void OnMeasurementStopped()
     {
@@ -394,7 +367,6 @@ public sealed partial class SpectroVisMeasurementViewModel : ObservableObject, I
         DisplayedSpectrum = null;
         _acquisitionStartedAt = null;
 
-        _table.ArchiveLiveSeries();
     }
 
     /// <summary>
@@ -460,7 +432,7 @@ public sealed partial class SpectroVisMeasurementViewModel : ObservableObject, I
             // Only capture into the recorded table/series while recording is actually running.
             if (_isMeasurementRunning)
             {
-                UpdateTable(spectrum);
+                RecordSpectrum(spectrum);
             }
         }
         catch (Exception ex)
@@ -544,7 +516,7 @@ public sealed partial class SpectroVisMeasurementViewModel : ObservableObject, I
 
         ApplyYAxisRange();
 
-        ShowSpectrumStrip = true;
+        _chart.ShowSpectrumStrip = true;
     }
 
     /// <summary>
@@ -565,7 +537,7 @@ public sealed partial class SpectroVisMeasurementViewModel : ObservableObject, I
 
         ApplyYAxisRange();
 
-        ShowSpectrumStrip = false;
+        _chart.ShowSpectrumStrip = false;
     }
 
     /// <summary>
@@ -586,7 +558,7 @@ public sealed partial class SpectroVisMeasurementViewModel : ObservableObject, I
 
         ApplyYAxisRange();
 
-        ShowSpectrumStrip = false;
+        _chart.ShowSpectrumStrip = false;
     }
 
     /// <summary>
@@ -605,30 +577,15 @@ public sealed partial class SpectroVisMeasurementViewModel : ObservableObject, I
         (_chart.YAxisLowerLimit, _chart.YAxisUpperLimit) = GetYAxisLimit(Session.Mode);
     }
 
-    /// <summary>
-    /// Updates the live table headers from the current acquisition mode, concentration unit and spectrometer operating mode.
-    /// </summary>
-    private void RefreshLiveSeries()
-    {
-        (SeriesAxis xAxis, SeriesAxis yAxis) = GetLiveSeriesAxis();
-
-
-        _table.SetLiveHeaders(xAxis.Header, yAxis.Header);
-    }
-
-    /// <summary>
-    /// Applies an incoming spectrum to the table according to the current acquisition mode.
-    /// </summary>
-    /// <param name="spectrum">Spectrum to process for display.</param>
-    private void UpdateTable(Spectrum spectrum)
+    private void RecordSpectrum(Spectrum spectrum)
     {
         switch (AcquisitionMode)
         {
             case AcquisitionMode.FullSpectrum:
-                UpdateFullSpectrumTable(spectrum);
+                RecordFullSpectrum(spectrum);
                 break;
             case AcquisitionMode.TimeResolved:
-                AppendTimeResolvedTableRow(spectrum);
+                RecordTimeResolvedPoint(spectrum);
                 break;
             case AcquisitionMode.EventTriggered:
                 break;
@@ -637,40 +594,18 @@ public sealed partial class SpectroVisMeasurementViewModel : ObservableObject, I
         }
     }
 
-    /// <summary>
-    /// Writes the complete wavelength and y-value arrays of a spectrum into the live table columns.
-    /// </summary>
-    /// <param name="spectrum">Spectrum whose points should be displayed.</param>
-    private void UpdateFullSpectrumTable(Spectrum spectrum)
+    private void RecordFullSpectrum(Spectrum spectrum)
     {
         int count = Math.Min(spectrum.WavelengthNm.Length, spectrum.YAxis.Length);
-        _table.EnsureRowCount(count);
-
-        (SeriesAxis xAxis, SeriesAxis yAxis) = GetLiveSeriesAxis();
-
-        for (int i = 0; i < count; i++)
-        {
-            _table.WriteLiveCell(i, xAxis.FormatValue(spectrum.WavelengthNm[i]), yAxis.FormatValue(spectrum.YAxis[i]));
-        }
-
-        _table.SetLiveRowCount(count);
         _data.Live?.ReplaceAll([.. spectrum.WavelengthNm.Take(count)], [.. spectrum.YAxis.Take(count)]);
     }
 
-    /// <summary>
-    /// Samples the incoming spectrum at the selected wavelength and appends the
-    /// value together with the elapsed acquisition time.
-    /// </summary>
-    /// <param name="spectrum">Current processed spectrum.</param>
-    private void AppendTimeResolvedTableRow(Spectrum spectrum)
+    private void RecordTimeResolvedPoint(Spectrum spectrum)
     {
         double elapsedSeconds = _acquisitionStartedAt.HasValue
             ? (DateTimeOffset.UtcNow - _acquisitionStartedAt.Value).TotalSeconds : 0;
         double y = GetYValueAtSelectedWavelength(spectrum);
 
-        (SeriesAxis xAxis, SeriesAxis yAxis) = GetLiveSeriesAxis();
-
-        _table.AppendLiveRow(xAxis.FormatValue(elapsedSeconds), yAxis.FormatValue(y));
         _data.Live?.Append(elapsedSeconds, y);
 
 
