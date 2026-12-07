@@ -5,6 +5,9 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace App.Models;
 
+/// <summary>
+/// Represents a cell in the wide measurement table.
+/// </summary>
 public sealed partial class TableCell : ObservableObject
 {
     [ObservableProperty]
@@ -13,11 +16,17 @@ public sealed partial class TableCell : ObservableObject
     public Color Color { get; init; } = Colors.Black;
 }
 
+/// <summary>
+/// Represents a row in the wide measurement table.
+/// </summary>
 public sealed class WideTableRow
 {
     public ObservableCollection<TableCell> Cells { get; } = [];
 }
 
+/// <summary>
+/// Defines the header and display color of a table column.
+/// </summary>
 public sealed record TableColumn(string Header, Color Color);
 
 
@@ -34,6 +43,9 @@ public sealed partial class WideMeasurementTable : ObservableObject
     private readonly MeasurementDataSet _data;
     private MeasurementSeries? _subscribedLive;
 
+    /// <summary>
+    /// Creates a wide measurement table for the specified data set and subscribes to its changes.
+    /// </summary>
     public WideMeasurementTable(MeasurementDataSet data)
     {
         _data = data ?? throw new ArgumentNullException(nameof(data));
@@ -90,8 +102,6 @@ public sealed partial class WideMeasurementTable : ObservableObject
     {
         List<MeasurementSeries> displayed = [];
 
-        // While FreezeLive() runs, the live series is briefly both Live and in Series.
-        // Show it only once.
         if (_data.Live is not null && !_data.Series.Contains(_data.Live))
         {
             displayed.Add(_data.Live);
@@ -106,10 +116,8 @@ public sealed partial class WideMeasurementTable : ObservableObject
     }
 
     /// <summary>
-    /// Rebuilds the wide-table column structure for the current live series and all archived series.
-    ///
-    /// Existing rows are expanded or reduced to match the resulting column count before archived
-    /// values are written.
+    /// Rebuilds the column structure and table rows for the currently displayed series.
+    /// Existing selection and rows are cleared before the series data is written.
     /// </summary>
     private void RebuildColumns()
     {
@@ -132,6 +140,9 @@ public sealed partial class WideMeasurementTable : ObservableObject
         }
     }
 
+    /// <summary>
+    /// Writes the data points of a series into its assigned pair of columns.
+    /// </summary>
     private void WriteSeriesCells(int seriesIndex, MeasurementSeries series)
     {
         int xColumn = 2 * seriesIndex;
@@ -156,11 +167,17 @@ public sealed partial class WideMeasurementTable : ObservableObject
         }
     }
 
+    /// <summary>
+    /// Rebuilds the table when the collection of archived series changes.
+    /// </summary>
     private void OnSeriesCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
         RebuildColumns();
     }
 
+    /// <summary>
+    /// Updates the live-series subscription and rebuilds the table when the live series changes.
+    /// </summary>
     private void OnDataPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName != nameof(MeasurementDataSet.Live))
@@ -172,6 +189,9 @@ public sealed partial class WideMeasurementTable : ObservableObject
         RebuildColumns();
     }
 
+    /// <summary>
+    /// Updates the table cells when new data is added to the live series.
+    /// </summary>
     private void OnLiveDataChanged(object? sender, EventArgs e)
     {
         if (_data.Live is null)
@@ -182,6 +202,9 @@ public sealed partial class WideMeasurementTable : ObservableObject
         WriteSeriesCells(0, _data.Live);
     }
 
+    /// <summary>
+    /// Updates the subscription to the current live series.
+    /// </summary>
     private void SubscribeToLive()
     {
         if (_subscribedLive is not null)

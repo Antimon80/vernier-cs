@@ -3,8 +3,14 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace App.Models;
 
+/// <summary>
+/// Manages the collection of measurement series, including the active live series.
+/// </summary>
 public sealed partial class MeasurementDataSet : ObservableObject
 {
+    /// <summary>
+    /// Available colors for measurement series.
+    /// </summary>
     private static readonly Color[] Palette = [
         Color.FromArgb("#C62828"),
         Color.FromArgb("#2E7D32"),
@@ -19,17 +25,30 @@ public sealed partial class MeasurementDataSet : ObservableObject
         Color.FromArgb("#37474F")
     ];
 
+    /// <summary>
+    /// Gets the collection of completed measurement series.
+    /// </summary>
     public ObservableCollection<MeasurementSeries> Series { get; } = [];
 
+    /// <summary>
+    /// Gets or sets the currently active live measurement series.
+    /// </summary>
     [ObservableProperty]
     private MeasurementSeries? _live;
 
+    /// <summary>
+    /// Creates a new live measurement series with a unique name and an available color.
+    /// </summary>
     public void StartLive(string namePrefix, SeriesAxis x, SeriesAxis y, SeriesStyle style)
     {
         Live = new MeasurementSeries(Guid.NewGuid(), DateTimeOffset.UtcNow, x, y,
             style, NextName(namePrefix), NextFreeColor());
     }
 
+    /// <summary>
+    /// Freezes the current live series and adds it to the completed series collection.
+    /// Empty live series are discarded.
+    /// </summary>
     public void FreezeLive()
     {
         if (Live is null)
@@ -57,6 +76,9 @@ public sealed partial class MeasurementDataSet : ObservableObject
         Live = null;
     }
 
+    /// <summary>
+    /// Returns the next available color that is not assigned to an existing or live series.
+    /// </summary>
     private Color NextFreeColor()
     {
         foreach (Color color in Palette)
@@ -73,6 +95,9 @@ public sealed partial class MeasurementDataSet : ObservableObject
         throw new InvalidOperationException("No free color is available for another measurement series.");
     }
 
+    /// <summary>
+    /// Generates the next sequential name for a series with the specified prefix.
+    /// </summary>
     private string NextName(string prefix)
     {
         int maximum = 0;

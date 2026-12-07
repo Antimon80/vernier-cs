@@ -67,7 +67,9 @@ public sealed partial class SpectroVisMeasurementViewModel : ObservableObject, I
     /// </summary>
     private bool _disposed;
 
-
+    /// <summary>
+    /// Creates the measurement view model for the specified spectrometer and shared chart and data models.
+    /// </summary>
     public SpectroVisMeasurementViewModel(ISpectrometer spectrometer, ChartModel chart, MeasurementDataSet data)
     {
         _spectrometer = spectrometer ?? throw new ArgumentNullException(nameof(spectrometer));
@@ -94,6 +96,9 @@ public sealed partial class SpectroVisMeasurementViewModel : ObservableObject, I
     /// </summary>
     public SpectrometerModel Model => _spectrometer.Model;
 
+    /// <summary>
+    /// Gets the spectrometer instance.
+    /// </summary>
     public Spectrometer Spectrometer => (Spectrometer)_spectrometer;
 
     /// <summary>
@@ -102,8 +107,15 @@ public sealed partial class SpectroVisMeasurementViewModel : ObservableObject, I
     /// </summary>
     public ObservableCollection<SpectroVisOperatingModeOption> OperatingModeOptions { get; } = [];
 
+    /// <summary>
+    /// Gets the acquisition modes available for spectrometer measurements.
+    /// </summary>
     public ObservableCollection<AcquisitionModeOption> AcquisitionModeOptions { get; } = [];
 
+    /// <summary>
+    /// Gets whether measurement recording can be started in the current operating mode.
+    /// Absorbance and transmission require a completed calibration.
+    /// </summary>
     public bool CanStartMeasurement => _spectrometer is not null
         && (_spectrometer.Session.Mode is not (OperatingMode.Absorbance or OperatingMode.Transmission) || _spectrometer.IsCalibrated);
 
@@ -112,6 +124,9 @@ public sealed partial class SpectroVisMeasurementViewModel : ObservableObject, I
     /// </summary>
     public bool HasOperatingModeSelection => true;
 
+    /// <summary>
+    /// Gets whether a data point can be captured in the current acquisition mode.
+    /// </summary>
     public bool CanKeepDataPoint => AcquisitionMode == AcquisitionMode.EventTriggered;
 
     /// <summary>
@@ -136,12 +151,21 @@ public sealed partial class SpectroVisMeasurementViewModel : ObservableObject, I
     [ObservableProperty]
     public partial int SelectedWavelengthNm { get; set; } = 500;
 
+    /// <summary>
+    /// Gets or sets the duration of a time-resolved measurement in seconds.
+    /// </summary>
     [ObservableProperty]
     public partial int TimeResolvedDuration { get; set; } = 10;
 
+    /// <summary>
+    /// Gets or sets the value associated with the next event-triggered data point.
+    /// </summary>
     [ObservableProperty]
     public partial double DataPointValue { get; set; } = 0.0;
 
+    /// <summary>
+    /// Gets or sets the initialization status indicator color.
+    /// </summary>
     [ObservableProperty]
     public partial Color InitializationStatusColor { get; set; } = Colors.Gray;
 
@@ -151,9 +175,15 @@ public sealed partial class SpectroVisMeasurementViewModel : ObservableObject, I
     [ObservableProperty]
     public partial Color CalibrationStatusColor { get; set; } = Colors.Gray;
 
+    /// <summary>
+    /// Gets or sets the localized display name of the current operating mode.
+    /// </summary>
     [ObservableProperty]
     public partial string CurrentOperatingMode { get; set; } = "";
 
+    /// <summary>
+    /// Gets or sets the integration time in milliseconds.
+    /// </summary>
     [ObservableProperty]
     public partial int IntegrationTimeMs { get; set; }
 
@@ -208,11 +238,6 @@ public sealed partial class SpectroVisMeasurementViewModel : ObservableObject, I
     /// Gets the current recording state from the generic measurement workflow.
     /// </summary>
     private bool IsMeasurementRunning => _isMeasurementRunning;
-
-    public Task SetToZero(CancellationToken ct = default)
-    {
-        return Task.CompletedTask;
-    }
 
     /// <summary>
     /// Changes the spectrometer operating mode after verifying that the connected model supports it.
@@ -342,6 +367,9 @@ public sealed partial class SpectroVisMeasurementViewModel : ObservableObject, I
         }
     }
 
+    /// <summary>
+    /// Starts recording and creates a new live measurement series with the current configuration.
+    /// </summary>
     public void OnMeasurementStarted()
     {
         _isMeasurementRunning = true;
@@ -442,7 +470,7 @@ public sealed partial class SpectroVisMeasurementViewModel : ObservableObject, I
     }
 
     /// <summary>
-    /// Pushes the current spectrum to the UI if data recording is running.
+    /// Updates the chart preview when the displayed spectrum changes.
     /// </summary>
     /// <param name="value"></param>
     partial void OnDisplayedSpectrumChanged(Spectrum? value)
@@ -577,6 +605,9 @@ public sealed partial class SpectroVisMeasurementViewModel : ObservableObject, I
         (_chart.YAxisLowerLimit, _chart.YAxisUpperLimit) = GetYAxisLimit(Session.Mode);
     }
 
+    /// <summary>
+    /// Records a spectrum according to the current acquisition mode.
+    /// </summary>
     private void RecordSpectrum(Spectrum spectrum)
     {
         switch (AcquisitionMode)
@@ -594,12 +625,19 @@ public sealed partial class SpectroVisMeasurementViewModel : ObservableObject, I
         }
     }
 
+    /// <summary>
+    /// Replaces the live series data with the values from the supplied spectrum.
+    /// </summary>
     private void RecordFullSpectrum(Spectrum spectrum)
     {
         int count = Math.Min(spectrum.WavelengthNm.Length, spectrum.YAxis.Length);
         _data.Live?.ReplaceAll([.. spectrum.WavelengthNm.Take(count)], [.. spectrum.YAxis.Take(count)]);
     }
 
+    /// <summary>
+    /// Appends a time-resolved data point using elapsed time and the value at the selected wavelength.
+    /// Requests automatic stopping when the configured duration is reached.
+    /// </summary>
     private void RecordTimeResolvedPoint(Spectrum spectrum)
     {
         double elapsedSeconds = _acquisitionStartedAt.HasValue
@@ -758,25 +796,26 @@ public sealed partial class SpectroVisMeasurementViewModel : ObservableObject, I
     }
 
     /// <summary>
-    /// Determines whether the integration time may be edited in the current
-    /// operating and recording state.
+    /// Determines whether integration time can be edited in the current operating and recording state.
     /// </summary>
-    /// <returns>
-    /// <see langword="true"/> when recording is stopped and the active mode does not require the fixed 
-    /// calibration-dependent integration time used by absorbance or transmission.
-    /// </returns>
     private bool CanEditIntegrationTimeForCurrentMode()
     {
         return !IsMeasurementRunning && Session.Mode is not OperatingMode.Absorbance
             and not OperatingMode.Transmission;
     }
 
+    /// <summary>
+    /// Determines whether time-resolved acquisition settings can be edited.
+    /// </summary>
     private bool CanEditTimeResolvedSettingsForCurrentMode()
     {
         return !IsMeasurementRunning && AcquisitionMode is not AcquisitionMode.FullSpectrum
             and not AcquisitionMode.EventTriggered;
     }
 
+    /// <summary>
+    /// Determines whether event-triggered acquisition settings can be edited.
+    /// </summary>
     private bool CanEditEventTriggeredSettingsForCurrentMode()
     {
         return !IsMeasurementRunning && AcquisitionMode is not AcquisitionMode.FullSpectrum
@@ -804,6 +843,9 @@ public sealed partial class SpectroVisMeasurementViewModel : ObservableObject, I
         CanEditWavelength = CanEditWavelengthForCurrentMode();
     }
 
+    /// <summary>
+    /// Returns the axis definitions for a new live series based on the current acquisition and operating modes.
+    /// </summary>
     private (SeriesAxis X, SeriesAxis Y) GetLiveSeriesAxis()
     {
         SeriesAxis xAxis = AcquisitionMode switch
@@ -828,6 +870,9 @@ public sealed partial class SpectroVisMeasurementViewModel : ObservableObject, I
         return (xAxis, yAxis);
     }
 
+    /// <summary>
+    /// Generates the name prefix for a measurement series based on the current operating and acquisition modes.
+    /// </summary>
     private string GetNamePrefix()
     {
         string operatingMode = Session.Mode switch

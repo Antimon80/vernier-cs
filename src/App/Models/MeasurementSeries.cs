@@ -3,12 +3,18 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace App.Models;
 
+/// <summary>
+/// Defines how a measurement series is displayed in the chart.
+/// </summary>
 public enum SeriesStyle
 {
     Line,
     Points
 }
 
+/// <summary>
+/// Defines the title, unit and numeric format of a measurement axis.
+/// </summary>
 public sealed record SeriesAxis(string Title, string Unit, string Format)
 {
     public string Header => string.IsNullOrEmpty(Unit) ? Title : $"{Title} [{Unit}]";
@@ -16,11 +22,17 @@ public sealed record SeriesAxis(string Title, string Unit, string Format)
     public string FormatValue(double value) => value.ToString(Format, CultureInfo.CurrentCulture);
 }
 
+/// <summary>
+/// Represents a measurement series with its data, display settings and metadata.
+/// </summary>
 public sealed partial class MeasurementSeries : ObservableObject
 {
     private readonly List<double> _xValues = [];
     private readonly List<double> _yValues = [];
 
+    /// <summary>
+    /// Creates a measurement series with the specified axes, style and display properties.
+    /// </summary>
     public MeasurementSeries(Guid id, DateTimeOffset recordedAt, SeriesAxis xAxis, SeriesAxis yAxis,
         SeriesStyle style, string name, Color color, Dictionary<string, string>? metadata = null)
     {
@@ -45,17 +57,26 @@ public sealed partial class MeasurementSeries : ObservableObject
     public SeriesStyle Style { get; }
 
     [ObservableProperty]
-    private string _name = string.Empty;
+    public partial string Name { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private Color _color = Colors.Blue;
+    public partial Color Color { get; set; } = Colors.Blue;
 
+    /// <summary>
+    /// Gets or sets whether the series is displayed in the chart.
+    /// </summary>
     [ObservableProperty]
-    private bool _isVisible = true;
+    public partial bool IsVisible { get; set; } = true;
 
+    /// <summary>
+    /// Gets or sets whether the series has been confirmed by the user.
+    /// </summary>
     [ObservableProperty]
-    private bool _isConfirmed;
+    public partial bool IsConfirmed { get; set; }
 
+    /// <summary>
+    /// Gets whether the series is frozen and can no longer be modified.
+    /// </summary>
     public bool IsFrozen { get; private set; }
 
     public Dictionary<string, string> Metadata { get; }
@@ -67,6 +88,12 @@ public sealed partial class MeasurementSeries : ObservableObject
 
     public event EventHandler? DataChanged;
 
+    /// <summary>
+    /// Appends a data point to the series.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">
+    /// The series is frozen.
+    /// </exception>
     public void Append(double x, double y)
     {
         if (IsFrozen)
@@ -80,6 +107,15 @@ public sealed partial class MeasurementSeries : ObservableObject
         OnDataChanged();
     }
 
+    /// <summary>
+    /// Replaces all data points in the series.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">
+    /// The series is frozen.
+    /// </exception>
+    /// <exception cref="ArgumentException">
+    /// The X and Y collections contain different numbers of values.
+    /// </exception>
     public void ReplaceAll(IReadOnlyList<double> x, IReadOnlyList<double> y)
     {
         if (IsFrozen)
@@ -101,6 +137,9 @@ public sealed partial class MeasurementSeries : ObservableObject
         OnDataChanged();
     }
 
+    /// <summary>
+    /// Freezes the series, preventing further changes to its measurement data.
+    /// </summary>
     public void Freeze()
     {
         if (IsFrozen)
