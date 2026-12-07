@@ -1,6 +1,8 @@
 using SkiaSharp;
 using SkiaSharp.Views.Maui;
 using SkiaSharp.Views.Maui.Controls;
+using App.Models;
+using System.Drawing;
 
 namespace App.Views.Controls;
 
@@ -22,6 +24,7 @@ public sealed partial class MeasurementChartCanvas : SKCanvasView
     private const float TickLength = 6f;
     private const float TickLableGap = 8f;
     private const int MinorTicksPerMajor = 4;
+    private const float PointRadius = 7f;
 
     /// <summary>
     /// Width/height (in device-independent points) reserved around the plot area so the axis-range
@@ -35,8 +38,8 @@ public sealed partial class MeasurementChartCanvas : SKCanvasView
     private double _xMaximum;
     private double _yMinimum;
     private double _yMaximum;
-    private IReadOnlyList<double> _xValues = [];
-    private IReadOnlyList<double> _yValues = [];
+
+    private IReadOnlyList<MeasurementSeries> _series = [];
 
     /// <summary>
     /// Raised after each paint, once <see cref="PlotLeftFraction"/>, <see cref="PlotRightFraction"/>,
@@ -69,16 +72,13 @@ public sealed partial class MeasurementChartCanvas : SKCanvasView
         set { _yMaximum = value; InvalidateSurface(); }
     }
 
-    public IReadOnlyList<double> XValues
+    /// <summary>
+    /// Gets or sets the series to draw. The last series is drawn on top.
+    /// </summary>
+    public IReadOnlyList<MeasurementSeries> Series
     {
-        get => _xValues;
-        set { _xValues = value; InvalidateSurface(); }
-    }
-
-    public IReadOnlyList<double> YValues
-    {
-        get => _yValues;
-        set { _yValues = value; InvalidateSurface(); }
+        get => _series;
+        set { _series = value; InvalidateSurface(); }
     }
 
     /// <summary>
@@ -242,24 +242,50 @@ public sealed partial class MeasurementChartCanvas : SKCanvasView
             }
         }
 
-        int pointCount = Math.Min(XValues.Count, YValues.Count);
+        canvas.Save();
+        canvas.ClipRect(new SKRect(plotLeft, plotTop, plotRight, plotBottom));
 
-        if (pointCount == 0)
+        foreach (MeasurementSeries series in Series)
         {
-            base.OnPaintSurface(e);
-            return;
+            if (series.Style == SeriesStyle.Points)
+            {
+                DrawPointSeries(canvas, series, ToPixelX, ToPixelY);
+            }
+            else
+            {
+                DrawLineSeries(canvas, series, ToPixelX, ToPixelY);
+            }
         }
 
+        canvas.Restore();
+
+        base.OnPaintSurface(e);
+    }
+
+    /// <summary>
+    /// Draws a series as a connected line. Invalid values (NaN, infinity) leave a gap.
+    /// </summary>
+    private static void DrawLineSeries(SKCanvas canvas, MeasurementSeries series,
+        Func<double, float> toPixelX, Func<double, float> toPixelY)
+    {
         using SKPathBuilder pathBuilder = new();
+        bool startNewSegment = true;
 
-        for (int i = 0; i < pointCount; i++)
+        for (int i = 0; i < series.Count; i++)
         {
-            float pixelX = ToPixelX(XValues[i]);
-            float pixelY = ToPixelY(YValues[i]);
+            float pixelX = toPixelX(series.XValues[i]);
+            float pixelY = toPixelY(series.YValues[i]);
 
-            if (i == 0)
+            if (!float.IsFinite(pixelX) || !float.IsFinite(pixelY))
+            {
+                startNewSegment = true;
+                continue;
+            }
+
+            if (startNewSegment)
             {
                 pathBuilder.MoveTo(pixelX, pixelY);
+                startNewSegment = false;
             }
             else
             {
@@ -268,23 +294,41 @@ public sealed partial class MeasurementChartCanvas : SKCanvasView
         }
 
         using SKPath path = pathBuilder.Detach();
-        using SKPaint curvePaint = new()
+        using SKPaint paint = new()
         {
             Style = SKPaintStyle.Stroke,
             IsAntialias = true,
-            Color = SKColors.Red,
+            Color = series.Color.ToSKColor(),
             StrokeWidth = 3
         };
 
-        // Clip to the plot rectangle: once the user narrows the axis range manually, data points
-        // outside [XMinimum, XMaximum] / [YMinimum, YMaximum] would otherwise be drawn past the
-        // frame and over the surrounding UI.
-        canvas.Save();
-        canvas.ClipRect(new SKRect(plotLeft, plotTop, plotRight, plotBottom));
-        canvas.DrawPath(path, curvePaint);
-        canvas.Restore();
+        canvas.DrawPath(path, paint);
+    }
 
-        base.OnPaintSurface(e);
+
+    /// <summary>
+    /// Draws each value of a series as a seperate filled circle.
+    /// </summary>
+    private static void DrawPointSeries(SKCanvas canvas, MeasurementSeries series,
+        Func<double, float> toPixelX, Func<double, float> toPixelY)
+    {
+        using SKPaint paint = new()
+        {
+            Style = SKPaintStyle.Fill,
+            IsAntialias = true,
+            Color = series.Color.ToSKColor()
+        };
+
+        for (int i = 0; i < series.Count; i++)
+        {
+            float pixelX = toPixelX(series.XValues[i]);
+            float pixelY = toPixelY(series.YValues[i]);
+
+            if (float.IsFinite(pixelX) && float.IsFinite(pixelY))
+            {
+                canvas.DrawCircle(pixelX, pixelY, PointRadius, paint);
+            }
+        }
     }
 
     private static double CalculateNiceStep(double range, int targetTickCount)

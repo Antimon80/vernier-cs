@@ -6,189 +6,188 @@
              xmlns:controls="clr-namespace:App.Views.Controls"
              Title="{Binding PageTitle}"
              BackgroundColor="White">
-  <Grid RowDefinitions="Auto,*"
-        Padding="8"
-        RowSpacing="8">
-    <!-- Generic toolbar -->
-    <Grid Grid.Row="0"
-          ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,30,Auto,Auto,30,Auto,Auto,Auto,30,Auto,Auto,Auto,30,Auto,Auto,30,*,Auto,Auto,Auto,Auto"
-          ColumnSpacing="8"
-          VerticalOptions="Center">
-      <ImageButton Grid.Column="0"
-                   Source="open.png"
-                   BackgroundColor="Transparent"
-                   Command="{Binding OpenFileCommand}"
-                   ToolTipProperties.Text="{x:Static strings:AppResources.App_OpenFile}"/>
-      <ImageButton Grid.Column="1"
-                   Source="save.png"
-                   BackgroundColor="Transparent"
-                   Command="{Binding SaveFileCommand}"
-                   ToolTipProperties.Text="{x:Static strings:AppResources.App_SaveFile}"/>
-      <ImageButton Grid.Column="2"
-                   Source="save_as.png"
-                   BackgroundColor="Transparent"
-                   Command="{Binding SaveFileAsCommand}"
-                   ToolTipProperties.Text="{x:Static strings:AppResources.App_SaveFileAs}"/>
-      <ImageButton Grid.Column="3"
-                   Source="import.png"
-                   Rotation="90"
-                   BackgroundColor="Transparent"
-                   Command="{Binding ImportDataCommand}"
-                   ToolTipProperties.Text="{x:Static strings:AppResources.App_ImportData}"/>
-      <ImageButton Grid.Column="4"
-                   Source="export.png"
-                   Rotation="270"
-                   BackgroundColor="Transparent"
-                   Command="{Binding ExportDataCommand}"
-                   ToolTipProperties.Text="{x:Static strings:AppResources.App_ExportData}"/>
-      <ImageButton Grid.Column="6"
-                   Source="operating_mode.png"
-                   BackgroundColor="Transparent"
-                   IsVisible="{Binding HasOperatingModeSelection}"
-                   Command="{Binding OpenOperatingModeCommand}"
-                   ToolTipProperties.Text="{x:Static strings:AppResources.Device_OperatingMode}"/>
-      <ImageButton Grid.Column="7"
-                   Source="acquisition_mode.png"
-                   BackgroundColor="Transparent"
-                   Command="{Binding OpenAcquisitionModeCommand}"
-                   ToolTipProperties.Text="{x:Static strings:AppResources.Device_AcquisitionMode}"/>
-      <ImageButton Grid.Column="9"
-                   Source="calibrate.png"
-                   BackgroundColor="Transparent"
-                   Command="{Binding CalibrateCommand}"
-                   ToolTipProperties.Text="{x:Static strings:AppResources.Device_Calibrate}"/>
-      <ImageButton Grid.Column="10"
-                   Source="{Binding RecordingIcon}"
-                   BackgroundColor="Transparent"
-                   Command="{Binding ToggleMeasurementCommand}"
-                   ToolTipProperties.Text="{x:Static strings:AppResources.Device_ToggleMeasurement}"/>
-      <ImageButton Grid.Column="11"
-                   Source="keep_datapoint.png"
-                   BackgroundColor="Transparent"
-                   IsVisible="{Binding HasKeepDataPointCommand}"
-                   Command="{Binding KeepDataPointCommand}"
-                   ToolTipProperties.Text="{x:Static strings:AppResources.Device_KeepDataPoint}"/>
-      <ImageButton Grid.Column="13"
-                   Source="autoscale_y.png"
-                   BackgroundColor="Transparent"
-                   Command="{Binding AutoscaleYAxisCommand}"
-                   ToolTipProperties.Text="{x:Static strings:AppResources.App_AutoscaleY}"/>
-      <ImageButton Grid.Column="14"
-                   Source="autoscale_full.png"
-                   BackgroundColor="Transparent"
-                   Command="{Binding AutoscaleFullCommand}"
-                   ToolTipProperties.Text="{x:Static strings:AppResources.App_AutoscaleFull}"/>
-      <ImageButton Grid.Column="15"
-                   Source="crosshairs.png"
-                   BackgroundColor="Transparent"
-                   Command="{Binding ShowCrosshairsCommand}"
-                   ToolTipProperties.Text="{x:Static strings:AppResources.App_CrossHairs}"/>
-      <ImageButton Grid.Column="17"
-                   Source="data.png"
-                   BackgroundColor="Transparent"
-                   Command="{Binding OpenDataManagerCommand}"
-                   ToolTipProperties.Text="{x:Static strings:AppResources.App_DataManagement}"/>
-      <ImageButton Grid.Column="18"
-                   Source="analyze.png"
-                   BackgroundColor="Transparent"
-                   Command="{Binding OpenAnalysisCommand}"
-                   ToolTipProperties.Text="{x:Static strings:AppResources.App_DataAnalysis}"/>
-      <ImageButton Grid.Column="21"
-                   Source="diagnostics.png"
-                   BackgroundColor="Transparent"
-                   Command="{Binding OpenDiagnosticsCommand}"
-                   ToolTipProperties.Text="{x:Static strings:AppResources.Device_Diagnostics}"/>
-      <ImageButton Grid.Column="22"
-                   Source="settings.png"
-                   BackgroundColor="Transparent"
-                   Command="{Binding OpenSettingsCommand}"
-                   ToolTipProperties.Text="{x:Static strings:AppResources.App_Settings}"/>
-      <ImageButton Grid.Column="23"
-                   Source="help.png"
-                   BackgroundColor="Transparent"
-                   Command="{Binding OpenHelpCommand}"
-                   ToolTipProperties.Text="{x:Static strings:AppResources.App_Help}"/>
-      <ImageButton Grid.Column="24"
-                   Source="about.png"
-                   BackgroundColor="Transparent"
-                   Command="{Binding OpenAboutCommand}"
-                   ToolTipProperties.Text="{x:Static strings:AppResources.App_About}"/>
-    </Grid>
-    <!-- Measurement area: chart and device-specific content | splitter | generic table -->
-    <Grid Grid.Row="1"
-          ColumnDefinitions="*,20,260"
-          ColumnSpacing="0">
-      <!-- Generic chart, with the device-specific content below it -->
-      <Grid Grid.Column="0"
-            RowDefinitions="*,Auto"
+      <Grid RowDefinitions="Auto,*"
             Padding="8"
             RowSpacing="8">
-        <Border Grid.Row="0"
-                Stroke="Black"
-                StrokeThickness="1"
-                BackgroundColor="White"
-                Padding="8">
-          <Grid RowDefinitions="Auto,*">
-            <Label Grid.Row="0"
-                   Text="{Binding Chart.ChartTitle}"
-                   FontAttributes="Bold"
-                   FontSize="20"
-                   HorizontalOptions="Center"/>
-            <Grid Grid.Row="1"
-                  ColumnDefinitions="Auto,*"
-                  Padding="4">
-              <Label Grid.Column="0"
-                     Text="{Binding Chart.YAxisTitle}"
-                     Rotation="-90"
-                     FontAttributes="Bold"
-                     FontSize="18"
-                     HorizontalOptions="Center"
-                     VerticalOptions="Center"/>
-              <Grid Grid.Column="1"
-                    RowDefinitions="*,Auto,Auto">
-                <controls:MeasurementChart x:Name="Chart"
-                                           Grid.Row="0"
-                                           XMinimum="{Binding Chart.XMinimum, Mode=TwoWay}"
-                                           XMaximum="{Binding Chart.XMaximum, Mode=TwoWay}"
-                                           YMinimum="{Binding Chart.YMinimum, Mode=TwoWay}"
-                                           YMaximum="{Binding Chart.YMaximum, Mode=TwoWay}"
-                                           XAxisLowerLimit="{Binding Chart.XAxisLowerLimit}"
-                                           XAxisUpperLimit="{Binding Chart.XAxisUpperLimit}"
-                                           YAxisLowerLimit="{Binding Chart.YAxisLowerLimit}"
-                                           YAxisUpperLimit="{Binding Chart.YAxisUpperLimit}"
-                                           XValues="{Binding Chart.XValues}"
-                                           YValues="{Binding Chart.YValues}"/>
-                <controls:SpectrumStripView Grid.Row="1"
-                                            HeightRequest="18"
-                                            Margin="0,4,0,0"
-                                            IsVisible="{Binding Chart.ShowSpectrumStrip}"
-                                            XMinimum="{Binding Chart.XMinimum}"
-                                            XMaximum="{Binding Chart.XMaximum}"
-                                            PlotLeftFraction="{Binding Source={x:Reference Chart}, Path=PlotLeftFraction}"
-                                            PlotRightFraction="{Binding Source={x:Reference Chart}, Path=PlotRightFraction}"/>
-                <Label Grid.Row="2"
-                       Text="{Binding Chart.XAxisTitle}"
-                       FontAttributes="Bold"
-                       FontSize="18"
-                       HorizontalOptions="Center"
-                       Margin="0,4,0,0"/>
-              </Grid>
+            <!-- Generic toolbar -->
+            <Grid Grid.Row="0"
+                  ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,30,Auto,Auto,30,Auto,Auto,Auto,30,Auto,Auto,Auto,30,Auto,Auto,30,*,Auto,Auto,Auto,Auto"
+                  ColumnSpacing="8"
+                  VerticalOptions="Center">
+                  <ImageButton Grid.Column="0"
+                               Source="open.png"
+                               BackgroundColor="Transparent"
+                               Command="{Binding OpenFileCommand}"
+                               ToolTipProperties.Text="{x:Static strings:AppResources.App_OpenFile}"/>
+                  <ImageButton Grid.Column="1"
+                               Source="save.png"
+                               BackgroundColor="Transparent"
+                               Command="{Binding SaveFileCommand}"
+                               ToolTipProperties.Text="{x:Static strings:AppResources.App_SaveFile}"/>
+                  <ImageButton Grid.Column="2"
+                               Source="save_as.png"
+                               BackgroundColor="Transparent"
+                               Command="{Binding SaveFileAsCommand}"
+                               ToolTipProperties.Text="{x:Static strings:AppResources.App_SaveFileAs}"/>
+                  <ImageButton Grid.Column="3"
+                               Source="import.png"
+                               Rotation="90"
+                               BackgroundColor="Transparent"
+                               Command="{Binding ImportDataCommand}"
+                               ToolTipProperties.Text="{x:Static strings:AppResources.App_ImportData}"/>
+                  <ImageButton Grid.Column="4"
+                               Source="export.png"
+                               Rotation="270"
+                               BackgroundColor="Transparent"
+                               Command="{Binding ExportDataCommand}"
+                               ToolTipProperties.Text="{x:Static strings:AppResources.App_ExportData}"/>
+                  <ImageButton Grid.Column="6"
+                               Source="operating_mode.png"
+                               BackgroundColor="Transparent"
+                               IsVisible="{Binding HasOperatingModeSelection}"
+                               Command="{Binding OpenOperatingModeCommand}"
+                               ToolTipProperties.Text="{x:Static strings:AppResources.Device_OperatingMode}"/>
+                  <ImageButton Grid.Column="7"
+                               Source="acquisition_mode.png"
+                               BackgroundColor="Transparent"
+                               Command="{Binding OpenAcquisitionModeCommand}"
+                               ToolTipProperties.Text="{x:Static strings:AppResources.Device_AcquisitionMode}"/>
+                  <ImageButton Grid.Column="9"
+                               Source="calibrate.png"
+                               BackgroundColor="Transparent"
+                               Command="{Binding CalibrateCommand}"
+                               ToolTipProperties.Text="{x:Static strings:AppResources.Device_Calibrate}"/>
+                  <ImageButton Grid.Column="10"
+                               Source="{Binding RecordingIcon}"
+                               BackgroundColor="Transparent"
+                               Command="{Binding ToggleMeasurementCommand}"
+                               ToolTipProperties.Text="{x:Static strings:AppResources.Device_ToggleMeasurement}"/>
+                  <ImageButton Grid.Column="11"
+                               Source="keep_datapoint.png"
+                               BackgroundColor="Transparent"
+                               IsVisible="{Binding HasKeepDataPointCommand}"
+                               Command="{Binding KeepDataPointCommand}"
+                               ToolTipProperties.Text="{x:Static strings:AppResources.Device_KeepDataPoint}"/>
+                  <ImageButton Grid.Column="13"
+                               Source="autoscale_y.png"
+                               BackgroundColor="Transparent"
+                               Command="{Binding AutoscaleYAxisCommand}"
+                               ToolTipProperties.Text="{x:Static strings:AppResources.App_AutoscaleY}"/>
+                  <ImageButton Grid.Column="14"
+                               Source="autoscale_full.png"
+                               BackgroundColor="Transparent"
+                               Command="{Binding AutoscaleFullCommand}"
+                               ToolTipProperties.Text="{x:Static strings:AppResources.App_AutoscaleFull}"/>
+                  <ImageButton Grid.Column="15"
+                               Source="crosshairs.png"
+                               BackgroundColor="Transparent"
+                               Command="{Binding ShowCrosshairsCommand}"
+                               ToolTipProperties.Text="{x:Static strings:AppResources.App_CrossHairs}"/>
+                  <ImageButton Grid.Column="17"
+                               Source="data.png"
+                               BackgroundColor="Transparent"
+                               Command="{Binding OpenDataManagerCommand}"
+                               ToolTipProperties.Text="{x:Static strings:AppResources.App_DataManagement}"/>
+                  <ImageButton Grid.Column="18"
+                               Source="analyze.png"
+                               BackgroundColor="Transparent"
+                               Command="{Binding OpenAnalysisCommand}"
+                               ToolTipProperties.Text="{x:Static strings:AppResources.App_DataAnalysis}"/>
+                  <ImageButton Grid.Column="21"
+                               Source="diagnostics.png"
+                               BackgroundColor="Transparent"
+                               Command="{Binding OpenDiagnosticsCommand}"
+                               ToolTipProperties.Text="{x:Static strings:AppResources.Device_Diagnostics}"/>
+                  <ImageButton Grid.Column="22"
+                               Source="settings.png"
+                               BackgroundColor="Transparent"
+                               Command="{Binding OpenSettingsCommand}"
+                               ToolTipProperties.Text="{x:Static strings:AppResources.App_Settings}"/>
+                  <ImageButton Grid.Column="23"
+                               Source="help.png"
+                               BackgroundColor="Transparent"
+                               Command="{Binding OpenHelpCommand}"
+                               ToolTipProperties.Text="{x:Static strings:AppResources.App_Help}"/>
+                  <ImageButton Grid.Column="24"
+                               Source="about.png"
+                               BackgroundColor="Transparent"
+                               Command="{Binding OpenAboutCommand}"
+                               ToolTipProperties.Text="{x:Static strings:AppResources.App_About}"/>
             </Grid>
-          </Grid>
-        </Border>
-        <!-- Device-specific content, e.g. a status bar -->
-        <ContentView x:Name="DeviceContentHost"
-                     Grid.Row="1"/>
+            <!-- Measurement area: chart and device-specific content | splitter | generic table -->
+            <Grid Grid.Row="1"
+                  ColumnDefinitions="*,20,260"
+                  ColumnSpacing="0">
+                  <!-- Generic chart, with the device-specific content below it -->
+                  <Grid Grid.Column="0"
+                        RowDefinitions="*,Auto"
+                        Padding="8"
+                        RowSpacing="8">
+                        <Border Grid.Row="0"
+                                Stroke="Black"
+                                StrokeThickness="1"
+                                BackgroundColor="White"
+                                Padding="8">
+                              <Grid RowDefinitions="Auto,*">
+                                    <Label Grid.Row="0"
+                                           Text="{Binding Chart.ChartTitle}"
+                                           FontAttributes="Bold"
+                                           FontSize="20"
+                                           HorizontalOptions="Center"/>
+                                    <Grid Grid.Row="1"
+                                          ColumnDefinitions="Auto,*"
+                                          Padding="4">
+                                          <Label Grid.Column="0"
+                                                 Text="{Binding Chart.YAxisTitle}"
+                                                 Rotation="-90"
+                                                 FontAttributes="Bold"
+                                                 FontSize="18"
+                                                 HorizontalOptions="Center"
+                                                 VerticalOptions="Center"/>
+                                          <Grid Grid.Column="1"
+                                                RowDefinitions="*,Auto,Auto">
+                                                <controls:MeasurementChart x:Name="Chart"
+                                                                           Grid.Row="0"
+                                                                           XMinimum="{Binding Chart.XMinimum, Mode=TwoWay}"
+                                                                           XMaximum="{Binding Chart.XMaximum, Mode=TwoWay}"
+                                                                           YMinimum="{Binding Chart.YMinimum, Mode=TwoWay}"
+                                                                           YMaximum="{Binding Chart.YMaximum, Mode=TwoWay}"
+                                                                           XAxisLowerLimit="{Binding Chart.XAxisLowerLimit}"
+                                                                           XAxisUpperLimit="{Binding Chart.XAxisUpperLimit}"
+                                                                           YAxisLowerLimit="{Binding Chart.YAxisLowerLimit}"
+                                                                           YAxisUpperLimit="{Binding Chart.YAxisUpperLimit}"
+                                                                           Series="{Binding Chart.DisplayedSeries}"/>
+                                                <controls:SpectrumStripView Grid.Row="1"
+                                                                            HeightRequest="18"
+                                                                            Margin="0,4,0,0"
+                                                                            IsVisible="{Binding Chart.ShowSpectrumStrip}"
+                                                                            XMinimum="{Binding Chart.XMinimum}"
+                                                                            XMaximum="{Binding Chart.XMaximum}"
+                                                                            PlotLeftFraction="{Binding Source={x:Reference Chart}, Path=PlotLeftFraction}"
+                                                                            PlotRightFraction="{Binding Source={x:Reference Chart}, Path=PlotRightFraction}"/>
+                                                <Label Grid.Row="2"
+                                                       Text="{Binding Chart.XAxisTitle}"
+                                                       FontAttributes="Bold"
+                                                       FontSize="18"
+                                                       HorizontalOptions="Center"
+                                                       Margin="0,4,0,0"/>
+                                          </Grid>
+                                    </Grid>
+                              </Grid>
+                        </Border>
+                        <!-- Device-specific content, e.g. a status bar -->
+                        <ContentView x:Name="DeviceContentHost"
+                                     Grid.Row="1"/>
+                  </Grid>
+                  <!-- Must share a parent Grid with the chart area and the table: it resizes its neighbouring columns -->
+                  <controls:GridSplitter Grid.Column="1"
+                                         WidthRequest="20"
+                                         MinimumLeftWidth="300"
+                                         HorizontalOptions="Fill"
+                                         VerticalOptions="Fill"/>
+                  <!-- Generic measurement table, present for every device type -->
+                  <controls:MeasurementTableView Grid.Column="2"
+                                                 BindingContext="{Binding Table}"/>
+            </Grid>
       </Grid>
-      <!-- Must share a parent Grid with the chart area and the table: it resizes its neighbouring columns -->
-      <controls:GridSplitter Grid.Column="1"
-                             WidthRequest="20"
-                             MinimumLeftWidth="300"
-                             HorizontalOptions="Fill"
-                             VerticalOptions="Fill"/>
-      <!-- Generic measurement table, present for every device type -->
-      <controls:MeasurementTableView Grid.Column="2"
-                                     BindingContext="{Binding Table}"/>
-    </Grid>
-  </Grid>
 </ContentPage>

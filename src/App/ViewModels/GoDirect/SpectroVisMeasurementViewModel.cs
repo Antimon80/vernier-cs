@@ -508,6 +508,9 @@ public sealed partial class SpectroVisMeasurementViewModel : ObservableObject, I
     /// </summary>
     private void RefreshChartConfiguration()
     {
+        (SeriesAxis xAxis, SeriesAxis yAxis) = GetLiveSeriesAxis();
+        _chart.SetAxes(xAxis, yAxis);
+
         switch (AcquisitionMode)
         {
             case AcquisitionMode.FullSpectrum:

@@ -1,5 +1,6 @@
 using System.Globalization;
 using Microsoft.Maui.Layouts;
+using App.Models;
 
 namespace App.Views.Controls;
 
@@ -30,13 +31,9 @@ public sealed partial class MeasurementChart : ContentView
         nameof(YMaximum), typeof(double), typeof(MeasurementChart), 0.0,
         propertyChanged: OnYMaximumChanged, defaultBindingMode: BindingMode.TwoWay);
 
-    public static readonly BindableProperty XValuesProperty = BindableProperty.Create(
-        nameof(XValues), typeof(IReadOnlyList<double>), typeof(MeasurementChart), Array.Empty<double>(),
-        propertyChanged: (bindable, _, newValue) => ((MeasurementChart)bindable)._canvas.XValues = (IReadOnlyList<double>)newValue);
-
-    public static readonly BindableProperty YValuesProperty = BindableProperty.Create(
-        nameof(YValues), typeof(IReadOnlyList<double>), typeof(MeasurementChart), Array.Empty<double>(),
-        propertyChanged: (bindable, _, newValue) => ((MeasurementChart)bindable)._canvas.YValues = (IReadOnlyList<double>)newValue);
+    public static readonly BindableProperty SeriesProperty = BindableProperty.Create(
+        nameof(Series), typeof(IReadOnlyList<MeasurementSeries>), typeof(MeasurementChart), Array.Empty<MeasurementSeries>(),
+        propertyChanged: (bindable, _, newValue) => ((MeasurementChart)bindable)._canvas.Series = (IReadOnlyList<MeasurementSeries>)newValue);
 
     /// <summary>
     /// Lowest value the user may enter for the x-axis minimum/maximum entry fields.
@@ -149,16 +146,10 @@ public sealed partial class MeasurementChart : ContentView
         set => SetValue(YMaximumProperty, value);
     }
 
-    public IReadOnlyList<double> XValues
+    public IReadOnlyList<MeasurementSeries> Series
     {
-        get => (IReadOnlyList<double>)GetValue(XValuesProperty);
-        set => SetValue(XValuesProperty, value);
-    }
-
-    public IReadOnlyList<double> YValues
-    {
-        get => (IReadOnlyList<double>)GetValue(YValuesProperty);
-        set => SetValue(YValuesProperty, value);
+        get => (IReadOnlyList<MeasurementSeries>)GetValue(SeriesProperty);
+        set => SetValue(SeriesProperty, value);
     }
 
     public double? XAxisLowerLimit

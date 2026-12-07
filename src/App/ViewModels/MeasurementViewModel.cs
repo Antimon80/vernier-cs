@@ -23,6 +23,7 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
         CurrentDevice = _deviceManager.CurrentDevice ?? throw new InvalidOperationException("No current device is selected.");
 
         Table = new(Data);
+        Chart = new(Data);
 
         DeviceViewModel = DeviceViewModelFactory.Create(_deviceManager, Chart, Data);
         DeviceViewModel.AutoStopRequested += OnAutoStopRequested;
@@ -46,7 +47,7 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
     /// </summary>
     public WideMeasurementTable Table { get; }
 
-    public ChartModel Chart { get; } = new();
+    public ChartModel Chart { get; }
 
     public MeasurementDataSet Data { get; } = new();
 
