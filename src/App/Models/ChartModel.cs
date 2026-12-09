@@ -50,6 +50,12 @@ public sealed partial class ChartModel : ObservableObject
     [ObservableProperty]
     public partial bool ShowSpectrumStrip { get; set; }
 
+    /// <summary>
+    /// Gets or sets whether the x-axis grows automatically when the live series runs past its right edge.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool FollowLiveX { get; set; }
+
     [ObservableProperty]
     public partial double XMinimum { get; set; }
 
@@ -121,6 +127,14 @@ public sealed partial class ChartModel : ObservableObject
         (YMinimum, YMaximum) = ClampToLimits(GetRangeWithPadding(visibleY), XAxisLowerLimit, XAxisUpperLimit);
     }
 
+    public void SetAxes(SeriesAxis xAxis, SeriesAxis yAxis)
+    {
+        XAxis = xAxis;
+        YAxis = yAxis;
+
+        RefreshDisplayedSeries();
+    }
+
     private static (double Minimum, double Maximum) GetRangeWithPadding(IReadOnlyList<double> values, double paddingFraction = 0.05)
     {
         double min = values.Min();
@@ -168,14 +182,6 @@ public sealed partial class ChartModel : ObservableObject
         return minimum < maximum ? (minimum, maximum) : range;
     }
 
-    public void SetAxes(SeriesAxis xAxis, SeriesAxis yAxis)
-    {
-        XAxis = xAxis;
-        YAxis = yAxis;
-
-        RefreshDisplayedSeries();
-    }
-
     private void RefreshDisplayedSeries()
     {
         List<MeasurementSeries> displayed = [.. _data.Series.Where(IsDisplayable)];
@@ -213,6 +219,28 @@ public sealed partial class ChartModel : ObservableObject
     private void OnLiveDataChanged(object? sender, EventArgs e)
     {
         RefreshDisplayedSeries();
+        ExtendXAxisToLatestPoint();
+    }
+
+    /// <summary>
+    /// Extends the x-axis by half its current range when the newest live point lies beyond the right edge.
+    /// </summary>
+    private void ExtendXAxisToLatestPoint()
+    {
+        if (!FollowLiveX || _data.Live is not { Count: > 0 } live || !IsDisplayable(live))
+        {
+            return;
+        }
+
+        double latestX = live.XValues[live.Count - 1];
+
+        if (!double.IsFinite(latestX) || latestX <= XMaximum)
+        {
+            return;
+        }
+
+        double range = XMaximum - XMinimum;
+        XMaximum = Math.Max(latestX, XMaximum + range / 2);
     }
 
     private void SubscribeToLive()

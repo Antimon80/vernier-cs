@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using App.Models;
 using App.Resources.Strings;
 using App.Util;
@@ -70,9 +71,6 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
     [NotifyCanExecuteChangedFor(nameof(OpenOperatingModeCommand))]
     [NotifyCanExecuteChangedFor(nameof(OpenAcquisitionModeCommand))]
     [NotifyCanExecuteChangedFor(nameof(CalibrateCommand))]
-    [NotifyCanExecuteChangedFor(nameof(AutoscaleYAxisCommand))]
-    [NotifyCanExecuteChangedFor(nameof(AutoscaleFullCommand))]
-    [NotifyCanExecuteChangedFor(nameof(ShowCrosshairsCommand))]
     public partial bool IsMeasurementRunning { get; set; }
 
     [ObservableProperty]
@@ -128,6 +126,7 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
         _disposed = true;
 
         DeviceViewModel.AutoStopRequested -= OnAutoStopRequested;
+        Chart.PropertyChanged -= OnChartPropertyChanged;
 
         if (DeviceViewModel is IDisposable disposable)
         {
@@ -351,7 +350,7 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
     /// </summary>
     private bool CanUseChartTools()
     {
-        return IsMeasurementRunning;
+        return Chart.DisplayedSeries.Any(series => series.Count > 0);
     }
 
     /// <summary>
@@ -387,5 +386,20 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
         {
             ToggleMeasurement();
         }
+    }
+
+    /// <summary>
+    /// Re-evaluates the chart tool buttons whenever the displayed series change.
+    /// </summary>
+    private void OnChartPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(ChartModel.DisplayedSeries))
+        {
+            return;
+        }
+
+        AutoscaleYAxisCommand.NotifyCanExecuteChanged();
+        AutoscaleFullCommand.NotifyCanExecuteChanged();
+        ShowCrosshairsCommand.NotifyCanExecuteChanged();
     }
 }

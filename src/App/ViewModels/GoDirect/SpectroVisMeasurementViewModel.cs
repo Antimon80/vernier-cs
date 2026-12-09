@@ -330,13 +330,11 @@ public sealed partial class SpectroVisMeasurementViewModel : ObservableObject, I
     }
 
     /// <summary>
-    /// Refreshes all chart metadata, table headers, operating-mode text and status indicators from
-    /// the current spectrometer session.
+    /// Refreshes all chart metadata, operating-mode text and status indicators from the current
+    /// spectrometer session.
     ///
-    /// This resets the chart's axis configuration (<see cref="RefreshChartConfiguration"/>), which
-    /// discards any Autoscale or manually entered axis range in favour of the mode's default.
-    /// For incidental backend pings that don't change what the chart should look like (calibration
-    /// status, lamp/warmup status, ...), use <see cref="RefreshStatusOnly"/> instead.
+    /// The chart's axis range is only reset to the mode's default when the axes actually change
+    /// (operating mode, acquisition mode or concentration unit), see <see cref="RefreshChartConfiguration"/>.
     /// </summary>
     public void Refresh()
     {
@@ -384,6 +382,15 @@ public sealed partial class SpectroVisMeasurementViewModel : ObservableObject, I
         _data.Live?.Metadata["AcquisitionMode"] = AcquisitionMode.ToString();
         _data.Live?.Metadata["IntegrationTimeMs"] = IntegrationTimeMs.ToString(CultureInfo.InvariantCulture);
 
+        bool isTimeResolved = AcquisitionMode == AcquisitionMode.TimeResolved;
+        _chart.FollowLiveX = isTimeResolved && ContinuousDataCollection;
+
+        if (isTimeResolved && !ContinuousDataCollection)
+        {
+            _chart.XMinimum = 0;
+            _chart.XMaximum = TimeResolvedDuration;
+        }
+
     }
 
     /// <summary>
@@ -394,6 +401,7 @@ public sealed partial class SpectroVisMeasurementViewModel : ObservableObject, I
         _isMeasurementRunning = false;
         DisplayedSpectrum = null;
         _acquisitionStartedAt = null;
+        _chart.FollowLiveX = false;
 
     }
 
@@ -487,6 +495,12 @@ public sealed partial class SpectroVisMeasurementViewModel : ObservableObject, I
     private void RefreshChartConfiguration()
     {
         (SeriesAxis xAxis, SeriesAxis yAxis) = GetLiveSeriesAxis();
+
+        if (xAxis == _chart.XAxis && yAxis == _chart.YAxis)
+        {
+            return;
+        }
+
         _chart.SetAxes(xAxis, yAxis);
 
         switch (AcquisitionMode)
