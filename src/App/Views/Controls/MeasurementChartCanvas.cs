@@ -2,7 +2,6 @@ using SkiaSharp;
 using SkiaSharp.Views.Maui;
 using SkiaSharp.Views.Maui.Controls;
 using App.Models;
-using System.Drawing;
 
 namespace App.Views.Controls;
 

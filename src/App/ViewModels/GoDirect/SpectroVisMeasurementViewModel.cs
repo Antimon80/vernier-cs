@@ -470,28 +470,6 @@ public sealed partial class SpectroVisMeasurementViewModel : ObservableObject, I
     }
 
     /// <summary>
-    /// Updates the chart preview when the displayed spectrum changes.
-    /// </summary>
-    /// <param name="value"></param>
-    partial void OnDisplayedSpectrumChanged(Spectrum? value)
-    {
-        if (AcquisitionMode != AcquisitionMode.FullSpectrum)
-        {
-            return;
-        }
-
-        if (!IsMeasurementRunning)
-        {
-            _chart.XValues = [];
-            _chart.YValues = [];
-            return;
-        }
-
-        _chart.XValues = value?.WavelengthNm ?? [];
-        _chart.YValues = value?.YAxis ?? [];
-    }
-
-    /// <summary>
     /// Schedules a status refresh after the backend session reports a state change.
     ///
     /// Deliberately uses RefreshStatusOnly(), not Refresh(): this fires on every StateChanged,

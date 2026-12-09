@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
+using System.Drawing;
 
 namespace App.Models;
 
@@ -89,44 +90,35 @@ public sealed partial class ChartModel : ObservableObject
     [ObservableProperty]
     public partial double? YAxisUpperLimit { get; set; }
 
-    [ObservableProperty]
-    public partial IReadOnlyList<double> XValues { get; set; } = [];
-
-    [ObservableProperty]
-    public partial IReadOnlyList<double> YValues { get; set; } = [];
-
+    /// <summary>
+    /// Scales both axes so that all displayed series are fully visible.
+    /// </summary>
     public void AutoscaleFull()
     {
-        if (XValues.Count == 0 || YValues.Count == 0)
+        List<(double X, double Y)> points = [.. GetDisplayedPoints()];
+
+        if (points.Count == 0)
         {
             return;
         }
 
-        (XMinimum, XMaximum) = GetRangeWithPadding(XValues);
-        (YMinimum, YMaximum) = GetRangeWithPadding(YValues);
+        (XMinimum, XMaximum) = ClampToLimits(GetRangeWithPadding([.. points.Select(point => point.X)]), XAxisLowerLimit, XAxisUpperLimit);
+        (YMinimum, YMaximum) = ClampToLimits(GetRangeWithPadding([.. points.Select(point => point.Y)]), YAxisLowerLimit, YAxisUpperLimit);
     }
 
+    /// <summary>
+    /// Scales the y-axis to the displayed points inside the current x-range.
+    /// </summary>
     public void AutoscaleYAxis()
     {
-        List<double> visibleY = [];
-        int count = Math.Min(XValues.Count, YValues.Count);
+        List<double> visibleY = [.. GetDisplayedPoints().Where(point => point.X >= XMinimum && point.X <= XMaximum).Select(point => point.Y)];
 
-        for (int i = 0; i < count; i++)
-        {
-            double x = XValues[i];
-            double y = YValues[i];
-
-            if (x >= XMinimum && x <= XMaximum && double.IsFinite(y))
-            {
-                visibleY.Add(y);
-            }
-        }
         if (visibleY.Count == 0)
         {
             return;
         }
 
-        (YMinimum, YMaximum) = GetRangeWithPadding(visibleY);
+        (YMinimum, YMaximum) = ClampToLimits(GetRangeWithPadding(visibleY), XAxisLowerLimit, XAxisUpperLimit);
     }
 
     private static (double Minimum, double Maximum) GetRangeWithPadding(IReadOnlyList<double> values, double paddingFraction = 0.05)
@@ -143,6 +135,37 @@ public sealed partial class ChartModel : ObservableObject
 
         double padding = range * paddingFraction;
         return (min - padding, max + padding);
+    }
+
+    /// <summary>
+    /// Returns all points of the displayed series. Invalid values (NaN, infinity) are skipped.
+    /// </summary>
+    private IEnumerable<(double X, double Y)> GetDisplayedPoints()
+    {
+        foreach (MeasurementSeries series in DisplayedSeries)
+        {
+            for (int i = 0; i < series.Count; i++)
+            {
+                double x = series.XValues[i];
+                double y = series.YValues[i];
+
+                if (double.IsFinite(x) && double.IsFinite(y))
+                {
+                    yield return (x, y);
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Keeps an autoscaled range inside the axis limits, e. g. the wavelength of the sensor.
+    /// </summary>
+    private static (double Minimum, double Maximum) ClampToLimits((double Minimum, double Maximum) range, double? lower, double? upper)
+    {
+        double minimum = lower.HasValue ? Math.Max(range.Minimum, lower.Value) : range.Minimum;
+        double maximum = upper.HasValue ? Math.Min(range.Maximum, upper.Value) : range.Maximum;
+
+        return minimum < maximum ? (minimum, maximum) : range;
     }
 
     public void SetAxes(SeriesAxis xAxis, SeriesAxis yAxis)
