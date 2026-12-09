@@ -210,6 +210,22 @@
     <value>Capturing single data points is not available for the current device state</value>
     <comment/>
   </data>
+  <data name="KeepSeries_Title" xml:space="preserve">
+    <value>New measurement</value>
+    <comment/>
+  </data>
+  <data name="KeepSeries_Question" xml:space="preserve">
+    <value>Do you want to keep or discard the last measurement?</value>
+    <comment/>
+  </data>
+  <data name="KeepSeries_Keep" xml:space="preserve">
+    <value>Keep</value>
+    <comment/>
+  </data>
+  <data name="KeepSeries_Discard" xml:space="preserve">
+    <value>Discard</value>
+    <comment/>
+  </data>
 
   <!-- Status -->
   <data name="Spectrometer_NotCalibrated" xml:space="preserve">

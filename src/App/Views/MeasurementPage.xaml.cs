@@ -1,4 +1,6 @@
 using App.ViewModels;
+using App.Models;
+using App.Resources.Strings;
 
 namespace App.Views;
 
@@ -15,6 +17,7 @@ public partial class MeasurementPage : ContentPage
         BindingContext = _viewModel;
 
         _viewModel.DiagnosticsRequested += ShowDiagnosticsDialog;
+        _viewModel.KeepLastSeriesDialogRequested += ShowKeepLastSeriesDialog;
 
         _uiProvider = DeviceUiProviderFactory.Create(_viewModel.DeviceViewModel);
 
@@ -52,6 +55,16 @@ public partial class MeasurementPage : ContentPage
         DiagnosticsDialog dialog = new(_viewModel.Diagnostics);
 
         await Navigation.PushModalAsync(dialog);
+    }
+
+    private async Task<KeepSeriesChoice> ShowKeepLastSeriesDialog(MeasurementSeries series, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+
+        KeepSeriesDialog dialog = new(series);
+        await Navigation.PushModalAsync(dialog);
+
+        return await dialog.Result;
     }
 
     protected override void OnAppearing()

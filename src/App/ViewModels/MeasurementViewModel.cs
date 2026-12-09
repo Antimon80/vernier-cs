@@ -25,6 +25,7 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
 
         Table = new(Data);
         Chart = new(Data);
+        Chart.PropertyChanged += OnChartPropertyChanged;
 
         DeviceViewModel = DeviceViewModelFactory.Create(_deviceManager, Chart, Data);
         DeviceViewModel.AutoStopRequested += OnAutoStopRequested;
@@ -60,6 +61,12 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
     public event Func<CancellationToken, Task>? AcquisitionModeDialogRequested;
     public event Func<CancellationToken, Task>? KeepDataPointDialogRequested;
     public event Func<CancellationToken, Task>? CalibrationDialogRequested;
+
+    /// <summary>
+    /// Asks whether the last, still unconfirmed series should be kept before a new measurement starts.
+    /// Unlike the other dialogs, it returns the user's answer.
+    /// </summary>
+    public event Func<MeasurementSeries, CancellationToken, Task<KeepSeriesChoice>>? KeepLastSeriesDialogRequested;
 
     [ObservableProperty]
     public partial string PageTitle { get; set; } = AppResources.App_AppName;
@@ -223,26 +230,75 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>
-    /// Toggles the measurement state shown by the UI.
-    /// Stopping the measurement also notifies the device-specific view model.
+    /// Starts or stops the measurement. Before starting, an unconfirmed last series is resolved.
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanToggleMeasurement))]
-    private void ToggleMeasurement()
+    private async Task ToggleMeasurement(CancellationToken ct)
     {
-        IsMeasurementRunning = !IsMeasurementRunning;
-        RecordingIcon = IsMeasurementRunning ? StopIcon : StartIcon;
-
         if (IsMeasurementRunning)
         {
-            DeviceViewModel.OnMeasurementStarted();
-        }
-        else
-        {
-            DeviceViewModel.OnMeasurementStopped();
-            Data.FreezeLive();
+            StopMeasurement();
+            return;
         }
 
+        if (!await ResolveUnconfirmedSeries(ct))
+        {
+            return;
+        }
+
+        StartMeasurement();
+    }
+
+    private void StartMeasurement()
+    {
+        IsMeasurementRunning = true;
+        RecordingIcon = StopIcon;
+
+        DeviceViewModel.OnMeasurementStarted();
+
         RefreshDeviceState();
+    }
+
+    private void StopMeasurement()
+    {
+        IsMeasurementRunning = false;
+        RecordingIcon = StartIcon;
+
+        DeviceViewModel.OnMeasurementStopped();
+        Data.FreezeLive();
+
+        RefreshDeviceState();
+    }
+
+    private async Task<bool> ResolveUnconfirmedSeries(CancellationToken ct)
+    {
+        MeasurementSeries? last = Data.UnconfirmedSeries;
+
+        if (last is null)
+        {
+            return true;
+        }
+
+        if (KeepLastSeriesDialogRequested is null)
+        {
+            throw new InvalidOperationException("No keep-last-series dialog is registered.");
+        }
+
+        KeepSeriesChoice choice = await KeepLastSeriesDialogRequested(last, ct);
+
+        switch (choice)
+        {
+            case KeepSeriesChoice.Keep:
+                last.IsConfirmed = true;
+                return true;
+
+            case KeepSeriesChoice.Discard:
+                Data.Remove(last);
+                return true;
+
+            default:
+                return false;
+        }
     }
 
     /// <summary>
@@ -384,7 +440,7 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
     {
         if (IsMeasurementRunning)
         {
-            ToggleMeasurement();
+            StopMeasurement();
         }
     }
 

@@ -13,6 +13,16 @@ public enum SeriesStyle
 }
 
 /// <summary>
+/// The user's answer when a new measurement is started while the last one is still unconfirmed.
+/// </summary>
+public enum KeepSeriesChoice
+{
+    Keep,
+    Discard,
+    Cancel
+}
+
+/// <summary>
 /// Defines the title, unit and numeric format of a measurement axis.
 /// </summary>
 public sealed record SeriesAxis(string Title, string Unit, string Format)

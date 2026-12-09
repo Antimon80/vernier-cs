@@ -40,6 +40,10 @@ public static class AppResources
     public static string Dialog_Close => GetString(nameof(Dialog_Close));
     public static string Dialog_CannotCalibrate => GetString(nameof(Dialog_CannotCalibrate));
     public static string Dialog_CannotKeepDataPoint => GetString(nameof(Dialog_CannotKeepDataPoint));
+    public static string KeepSeries_Title => GetString(nameof(KeepSeries_Title));
+    public static string KeepSeries_Question => GetString(nameof(KeepSeries_Question));
+    public static string KeepSeries_Keep => GetString(nameof(KeepSeries_Keep));
+    public static string KeepSeries_Discard => GetString(nameof(KeepSeries_Discard));
 
     // status
     public static string Spectrometer_NotCalibrated => GetString(nameof(Spectrometer_NotCalibrated));

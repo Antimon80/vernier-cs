@@ -26,15 +26,22 @@ public sealed partial class MeasurementDataSet : ObservableObject
     ];
 
     /// <summary>
-    /// Gets the collection of completed measurement series.
-    /// </summary>
-    public ObservableCollection<MeasurementSeries> Series { get; } = [];
-
-    /// <summary>
     /// Gets or sets the currently active live measurement series.
     /// </summary>
     [ObservableProperty]
     private MeasurementSeries? _live;
+
+    /// <summary>
+    /// Maximum number of frozen series kept at the same time.
+    /// </summary>
+    public const int MaximumSeriesCount = 10;
+
+    /// <summary>
+    /// Gets the collection of completed measurement series.
+    /// </summary>
+    public ObservableCollection<MeasurementSeries> Series { get; } = [];
+
+    public MeasurementSeries? UnconfirmedSeries => Series.LastOrDefault(series => !series.IsConfirmed);
 
     /// <summary>
     /// Creates a new live measurement series with a unique name and an available color.
@@ -67,13 +74,16 @@ public sealed partial class MeasurementDataSet : ObservableObject
         frozen.Freeze();
         Series.Add(frozen);
 
-        if (Series.Count > 10)
-        {
-            // TODO: nachfragen statt löschen
-            Series.RemoveAt(0);
-        }
-
         Live = null;
+    }
+
+    /// <summary>
+    /// Removes a frozen series. Its color and number become available again.
+    /// </summary>
+    /// <param name="series"></param>
+    public void Remove(MeasurementSeries series)
+    {
+        Series.Remove(series);
     }
 
     /// <summary>
