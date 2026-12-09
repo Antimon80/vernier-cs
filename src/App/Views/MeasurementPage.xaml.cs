@@ -18,6 +18,7 @@ public partial class MeasurementPage : ContentPage
 
         _viewModel.DiagnosticsRequested += ShowDiagnosticsDialog;
         _viewModel.KeepLastSeriesDialogRequested += ShowKeepLastSeriesDialog;
+        _viewModel.DeleteOldestSeriesDialogRequested += ShowDeleteOldestSeriesDialog;
 
         _uiProvider = DeviceUiProviderFactory.Create(_viewModel.DeviceViewModel);
 
@@ -62,6 +63,19 @@ public partial class MeasurementPage : ContentPage
         ct.ThrowIfCancellationRequested();
 
         KeepSeriesDialog dialog = new(series);
+        await Navigation.PushModalAsync(dialog);
+
+        return await dialog.Result;
+    }
+
+    private async Task<bool> ShowDeleteOldestSeriesDialog(MeasurementSeries oldest, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+
+        ConfirmDialog dialog = new (
+            AppResources.SeriesLimit_Title, string.Format(AppResources.SeriesLimit_Message, MeasurementDataSet.MaximumSeriesCount, oldest.Name),
+            AppResources.Dialog_Delete);
+
         await Navigation.PushModalAsync(dialog);
 
         return await dialog.Result;

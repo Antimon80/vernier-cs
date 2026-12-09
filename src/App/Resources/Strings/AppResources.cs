@@ -38,12 +38,15 @@ public static class AppResources
     public static string Dialog_Ok => GetString(nameof(Dialog_Ok));
     public static string Dialog_Cancel => GetString(nameof(Dialog_Cancel));
     public static string Dialog_Close => GetString(nameof(Dialog_Close));
+    public static string Dialog_Delete => GetString(nameof(Dialog_Delete));
     public static string Dialog_CannotCalibrate => GetString(nameof(Dialog_CannotCalibrate));
     public static string Dialog_CannotKeepDataPoint => GetString(nameof(Dialog_CannotKeepDataPoint));
     public static string KeepSeries_Title => GetString(nameof(KeepSeries_Title));
     public static string KeepSeries_Question => GetString(nameof(KeepSeries_Question));
     public static string KeepSeries_Keep => GetString(nameof(KeepSeries_Keep));
     public static string KeepSeries_Discard => GetString(nameof(KeepSeries_Discard));
+    public static string SeriesLimit_Title => GetString(nameof(SeriesLimit_Title));
+    public static string SeriesLimit_Message => GetString(nameof(SeriesLimit_Message));
 
     // status
     public static string Spectrometer_NotCalibrated => GetString(nameof(Spectrometer_NotCalibrated));

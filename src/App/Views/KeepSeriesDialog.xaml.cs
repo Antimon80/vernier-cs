@@ -5,6 +5,7 @@ namespace App.Views;
 public partial class KeepSeriesDialog : ContentPage
 {
     private readonly TaskCompletionSource<KeepSeriesChoice> _result = new();
+    private bool _closing;
 
     /// <summary>
     /// Asks whether the last, still unconfirmed measurement should be kept or discarded before a new measurement starts.
@@ -27,18 +28,24 @@ public partial class KeepSeriesDialog : ContentPage
 
     private async Task Close(KeepSeriesChoice choice)
     {
-        if (!_result.TrySetResult(choice))
+        if (_closing)
         {
             return;
         }
 
+        _closing = true;
+
         await Navigation.PopModalAsync();
+        _result.TrySetResult(choice);
     }
 
     protected override void OnDisappearing()
     {
         base.OnDisappearing();
 
-        _result.TrySetResult(KeepSeriesChoice.Cancel);
+        if (!_closing)
+        {
+            _result.TrySetResult(KeepSeriesChoice.Cancel);
+        }
     }
 }

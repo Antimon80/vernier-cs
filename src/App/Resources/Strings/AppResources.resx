@@ -198,6 +198,10 @@
     <value>Schliessen</value>
     <comment/>
   </data>
+  <data name="Dialog_Delete" xml:space="preserve">
+    <value>Löschen</value>
+    <comment/>
+  </data>
   <data name="Dialog_ErrorTitle" xml:space="preserve">
     <value>Fehler</value>
     <comment/>
@@ -225,6 +229,14 @@
   <data name="KeepSeries_Discard" xml:space="preserve">
     <value>Verwerfen</value>
     <comment/>
+  </data>
+  <data name="SeriesLimit_Title" xml:space="preserve">
+    <value>Zu viele Messungen</value>
+    <comment/>
+  </data>
+  <data name="SeriesLimit_Message" xml:space="preserve">
+    <value>Es sind bereits {0} Messungen vorhanden. Soll die älteste Messung „{1}“ gelöscht werden?</value>
+    <comment>{0} = maximum number of series, {1} = name of the oldest series</comment>
   </data>
 
   <!-- Status -->

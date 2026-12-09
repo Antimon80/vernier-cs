@@ -202,6 +202,10 @@
     <value>Close</value>
     <comment/>
   </data>
+  <data name="Dialog_Delete" xml:space="preserve">
+    <value>Delete</value>
+    <comment/>
+  </data>
   <data name="Dialog_CannotCalibrate" xml:space="preserve">
     <value>Calibration is not available for the current device state</value>
     <comment/>
@@ -225,6 +229,14 @@
   <data name="KeepSeries_Discard" xml:space="preserve">
     <value>Discard</value>
     <comment/>
+  </data>
+  <data name="SeriesLimit_Title" xml:space="preserve">
+    <value>Too many measurements</value>
+    <comment/>
+  </data>
+  <data name="SeriesLimit_Message" xml:space="preserve">
+    <value>There are already {0} measurements. Do you want to delete the oldest measurement "{1}"?</value>
+    <comment>{0} = maximum number of series, {1} = name of the oldest series</comment>
   </data>
 
   <!-- Status -->

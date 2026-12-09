@@ -68,6 +68,12 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
     /// </summary>
     public event Func<MeasurementSeries, CancellationToken, Task<KeepSeriesChoice>>? KeepLastSeriesDialogRequested;
 
+    /// <summary>
+    /// Asks whether the oldest series may be deleted because the maximum number of series is reached.
+    /// Returns <see langword="true"/> if the user agreed.
+    /// </summary>
+    public event Func<MeasurementSeries, CancellationToken, Task<bool>>? DeleteOldestSeriesDialogRequested;
+
     [ObservableProperty]
     public partial string PageTitle { get; set; } = AppResources.App_AppName;
 
@@ -246,6 +252,11 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
             return;
         }
 
+        if (!await EnsureSeriesCapacity(ct))
+        {
+            return;
+        }
+
         StartMeasurement();
     }
 
@@ -299,6 +310,29 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
             default:
                 return false;
         }
+    }
+
+    private async Task<bool> EnsureSeriesCapacity(CancellationToken ct)
+    {
+        if (Data.Series.Count < MeasurementDataSet.MaximumSeriesCount)
+        {
+            return true;
+        }
+
+        if (DeleteOldestSeriesDialogRequested is null)
+        {
+            throw new InvalidOperationException("No delete-oldest-series dialog is registered.");
+        }
+
+        MeasurementSeries oldest = Data.Series[0];
+
+        if (!await DeleteOldestSeriesDialogRequested(oldest, ct))
+        {
+            return false;
+        }
+
+        Data.Remove(oldest);
+        return true;
     }
 
     /// <summary>
