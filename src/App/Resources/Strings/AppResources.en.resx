@@ -238,9 +238,27 @@
     <value>There are already {0} measurements. Do you want to delete the oldest measurement "{1}"?</value>
     <comment>{0} = maximum number of series, {1} = name of the oldest series</comment>
   </data>
+
+  <!-- DataManager -->
   <data name="DataManager_Empty" xml:space="preserve">
     <value>There are no measurements yet.</value>
     <comment/>
+  </data>
+  <data name="DataManager_SelectAll" xml:space="preserve">
+    <value>Select all</value>
+    <comment/>
+  </data>
+  <data name="DataManager_DeleteTitle" xml:space="preserve">
+    <value>Delete measurements</value>
+    <comment/>
+  </data>
+  <data name="DataManager_DeleteOne" xml:space="preserve">
+    <value>Do you want to delete the measurement "{0}"? This cannot be undone.</value>
+    <comment>{0} = name of the series</comment>
+  </data>
+  <data name="DataManager_DeleteMany" xml:space="preserve">
+    <value>Do you want to delete the {0} selected measurements? This cannot be undone.</value>
+    <comment>{0} = number of series</comment>
   </data>
 
   <!-- Status -->

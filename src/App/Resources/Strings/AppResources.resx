@@ -238,9 +238,27 @@
     <value>Es sind bereits {0} Messungen vorhanden. Soll die älteste Messung „{1}“ gelöscht werden?</value>
     <comment>{0} = maximum number of series, {1} = name of the oldest series</comment>
   </data>
+
+  <!-- DataManager -->
   <data name="DataManager_Empty" xml:space="preserve">
     <value>Es sind noch keine Messungen vorhanden.</value>
     <comment/>
+  </data>
+  <data name="DataManager_SelectAll" xml:space="preserve">
+    <value>Alle auswählen</value>
+    <comment/>
+  </data>
+  <data name="DataManager_DeleteTitle" xml:space="preserve">
+    <value>Messungen löschen</value>
+    <comment/>
+  </data>
+  <data name="DataManager_DeleteOne" xml:space="preserve">
+    <value>Soll die Messung „{0}“ gelöscht werden? Das kann nicht rückgängig gemacht werden.</value>
+    <comment>{0} = name of the series</comment>
+  </data>
+  <data name="DataManager_DeleteMany" xml:space="preserve">
+    <value>Sollen die {0} ausgewählten Messungen gelöscht werden? Das kann nicht rückgängig gemacht werden.</value>
+    <comment>{0} = number of series</comment>
   </data>
 
   <!-- Status -->

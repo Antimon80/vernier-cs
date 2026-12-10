@@ -47,7 +47,13 @@ public static class AppResources
     public static string KeepSeries_Discard => GetString(nameof(KeepSeries_Discard));
     public static string SeriesLimit_Title => GetString(nameof(SeriesLimit_Title));
     public static string SeriesLimit_Message => GetString(nameof(SeriesLimit_Message));
+
+    // DataManager
     public static string DataManager_Empty => GetString(nameof(DataManager_Empty));
+    public static string DataManager_SelectAll => GetString(nameof(DataManager_SelectAll));
+    public static string DataManager_DeleteTitle => GetString(nameof(DataManager_DeleteTitle));
+    public static string DataManager_DeleteOne => GetString(nameof(DataManager_DeleteOne));
+    public static string DataManager_DeleteMany => GetString(nameof(DataManager_DeleteMany));
 
     // status
     public static string Spectrometer_NotCalibrated => GetString(nameof(Spectrometer_NotCalibrated));

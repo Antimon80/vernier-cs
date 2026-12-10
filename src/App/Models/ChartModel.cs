@@ -202,7 +202,31 @@ public sealed partial class ChartModel : ObservableObject
 
     private void OnSeriesCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
+        if (e.OldItems is not null)
+        {
+            foreach (MeasurementSeries series in e.OldItems)
+            {
+                series.PropertyChanged -= OnSeriesPropertyChanged;
+            }
+        }
+
+        if (e.NewItems is not null)
+        {
+            foreach (MeasurementSeries series in e.NewItems)
+            {
+                series.PropertyChanged += OnSeriesPropertyChanged;
+            }
+        }
+
         RefreshDisplayedSeries();
+    }
+
+    private void OnSeriesPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(MeasurementSeries.IsVisible))
+        {
+            RefreshDisplayedSeries();
+        }
     }
 
     private void OnDataPropertyChanged(object? sender, PropertyChangedEventArgs e)
