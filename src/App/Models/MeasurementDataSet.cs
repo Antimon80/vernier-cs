@@ -34,7 +34,7 @@ public sealed partial class MeasurementDataSet : ObservableObject
     /// <summary>
     /// Maximum number of frozen series kept at the same time.
     /// </summary>
-    public const int MaximumSeriesCount = 3;
+    public const int MaximumSeriesCount = 10;
 
     /// <summary>
     /// Gets the collection of completed measurement series.

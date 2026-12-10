@@ -74,6 +74,11 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
     /// </summary>
     public event Func<MeasurementSeries, CancellationToken, Task<bool>>? DeleteOldestSeriesDialogRequested;
 
+    /// <summary>
+    /// Shows the data manager for the given view model.
+    /// </summary>
+    public event Func<DataManagerViewModel, CancellationToken, Task>? DataManagerDialogRequested;
+
     [ObservableProperty]
     public partial string PageTitle { get; set; } = AppResources.App_AppName;
 
@@ -382,9 +387,14 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
     }
 
     [RelayCommand]
-    private Task OpenDataManager()
+    private async Task OpenDataManager(CancellationToken ct)
     {
-        return ViewModelHelpers.ShowNotImplementedAsync(AppResources.App_DataManagement);
+        if(DataManagerDialogRequested is null)
+        {
+            throw new InvalidOperationException("No data manager dialog is registered.");
+        }
+
+        await DataManagerDialogRequested(new DataManagerViewModel(Data), ct);
     }
 
     [RelayCommand]

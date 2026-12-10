@@ -19,6 +19,7 @@ public partial class MeasurementPage : ContentPage
         _viewModel.DiagnosticsRequested += ShowDiagnosticsDialog;
         _viewModel.KeepLastSeriesDialogRequested += ShowKeepLastSeriesDialog;
         _viewModel.DeleteOldestSeriesDialogRequested += ShowDeleteOldestSeriesDialog;
+        _viewModel.DataManagerDialogRequested += ShowDataManagerDialog;
 
         _uiProvider = DeviceUiProviderFactory.Create(_viewModel.DeviceViewModel);
 
@@ -72,13 +73,23 @@ public partial class MeasurementPage : ContentPage
     {
         ct.ThrowIfCancellationRequested();
 
-        ConfirmDialog dialog = new (
+        ConfirmDialog dialog = new(
             AppResources.SeriesLimit_Title, string.Format(AppResources.SeriesLimit_Message, MeasurementDataSet.MaximumSeriesCount, oldest.Name),
             AppResources.Dialog_Delete);
 
         await Navigation.PushModalAsync(dialog);
 
         return await dialog.Result;
+    }
+
+    /// <summary>
+    /// Shows the data manager. Changes take effect immediately, so there is no result to wait for.
+    /// </summary>
+    private async Task ShowDataManagerDialog(DataManagerViewModel viewModel, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+
+        await Navigation.PushModalAsync(new DataManagerDialog(viewModel));
     }
 
     protected override void OnAppearing()

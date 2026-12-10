@@ -238,6 +238,10 @@
     <value>Es sind bereits {0} Messungen vorhanden. Soll die älteste Messung „{1}“ gelöscht werden?</value>
     <comment>{0} = maximum number of series, {1} = name of the oldest series</comment>
   </data>
+  <data name="DataManager_Empty" xml:space="preserve">
+    <value>Es sind noch keine Messungen vorhanden.</value>
+    <comment/>
+  </data>
 
   <!-- Status -->
   <data name="Spectrometer_NotCalibrated" xml:space="preserve">
