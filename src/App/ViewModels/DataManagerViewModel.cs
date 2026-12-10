@@ -15,15 +15,17 @@ namespace App.ViewModels;
 public sealed partial class DataManagerViewModel : ObservableObject
 {
     private readonly MeasurementDataSet _data;
+    private readonly Func<IReadOnlyList<MeasurementSeries>, CancellationToken, Task<bool>> _saveSeries;
 
     /// <summary>
     /// Prevents <see cref="AllSelected"/> and the item selections from updating each other in a loop. 
     /// </summary>
     private bool _syncingSeletion;
 
-    public DataManagerViewModel(MeasurementDataSet data, bool selectAll = false)
+    public DataManagerViewModel(MeasurementDataSet data, Func<IReadOnlyList<MeasurementSeries>, CancellationToken, Task<bool>> saveSeries, bool selectAll = false)
     {
         _data = data ?? throw new ArgumentNullException(nameof(data));
+        _saveSeries = saveSeries ?? throw new ArgumentNullException(nameof(saveSeries));
 
         for (int i = _data.Series.Count - 1; i >= 0; i--)
         {
@@ -52,7 +54,7 @@ public sealed partial class DataManagerViewModel : ObservableObject
     [ObservableProperty]
     public partial bool AllSelected { get; set; }
 
-    public void CommitName()
+    public void CommitNames()
     {
         foreach (SeriesItemViewModel item in Items)
         {
@@ -137,9 +139,13 @@ public sealed partial class DataManagerViewModel : ObservableObject
     }
 
     [RelayCommand(CanExecute = nameof(HasSelection))]
-    private Task SaveSelected()
+    private async Task SaveSelected(CancellationToken ct)
     {
-        return ViewModelHelpers.ShowNotImplementedAsync(AppResources.App_SaveFile);
+        CommitNames();
+
+        List<MeasurementSeries> selected = [.. _data.Series.Where(series => Items.Any(item => item.IsSelected && item.Series == series))];
+
+        await _saveSeries(selected, ct);
     }
 
     [RelayCommand(CanExecute = nameof(HasSelection))]

@@ -3,10 +3,12 @@ using System.ComponentModel;
 using App.Models;
 using App.Resources.Strings;
 using App.Util;
+using App.Services;
 using Backend.Devices;
 using Backend.Discovery;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Maui.Storage;
 
 namespace App.ViewModels;
 
@@ -15,11 +17,13 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
     private const string StartIcon = "start.png";
     private const string StopIcon = "stop.png";
     private readonly DeviceManager _deviceManager;
+    private readonly IFileSaver _fileSaver;
     private bool _disposed;
 
-    public MeasurementViewModel(DeviceManager deviceManager)
+    public MeasurementViewModel(DeviceManager deviceManager, IFileSaver fileSaver)
     {
         _deviceManager = deviceManager ?? throw new ArgumentNullException(nameof(deviceManager));
+        _fileSaver = fileSaver ?? throw new ArgumentNullException(nameof(fileSaver));
 
         CurrentDevice = _deviceManager.CurrentDevice ?? throw new InvalidOperationException("No current device is selected.");
 
@@ -341,6 +345,51 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>
+    /// Asks for a file location and saves the given series there. Saved series count as kept.
+    /// </summary>
+    /// <returns><see langword="true"/> if the file was written.</returns>
+    private async Task<bool> SaveSeries(IReadOnlyList<MeasurementSeries> series, CancellationToken ct)
+    {
+        if (series.Count == 0)
+        {
+            return false;
+        }
+
+        using MemoryStream stream = new();
+        await MeasurementFile.Write(stream, series, ct);
+        stream.Position = 0;
+
+        FileSaverResult result = await _fileSaver.SaveAsync(SuggestFileName(series), stream, ct);
+
+        if (!result.IsSuccessful)
+        {
+            System.Diagnostics.Debug.WriteLine(result.Exception);
+            return false;
+        }
+
+        foreach (MeasurementSeries item in series)
+        {
+            item.IsConfirmed = true;
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// Suggests a file name: the series name for a single series, otherwise a name with today's date.
+    /// Characters that are not allowed in file names are replaced by '_'.
+    /// </summary>
+    private static string SuggestFileName(IReadOnlyList<MeasurementSeries> series)
+    {
+        string name = series.Count == 1 ? series[0].Name : $"{AppResources.File_DefaultName}_{DateTime.Now:yyMMdd}";
+
+        char[] invalid = Path.GetInvalidFileNameChars();
+        string safeName = string.Concat(name.Select(c => invalid.Contains(c) ? '_' : c));
+
+        return safeName + MeasurementFile.Extension;
+    }
+
+    /// <summary>
     /// Opens the dialog for capturing the current value as a data point.
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanKeepDataPoint))]
@@ -389,12 +438,12 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private async Task OpenDataManager(CancellationToken ct)
     {
-        if(DataManagerDialogRequested is null)
+        if (DataManagerDialogRequested is null)
         {
             throw new InvalidOperationException("No data manager dialog is registered.");
         }
 
-        await DataManagerDialogRequested(new DataManagerViewModel(Data), ct);
+        await DataManagerDialogRequested(new DataManagerViewModel(Data, SaveSeries), ct);
     }
 
     [RelayCommand]

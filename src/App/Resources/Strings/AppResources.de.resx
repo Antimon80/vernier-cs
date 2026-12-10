@@ -261,6 +261,12 @@
     <comment>{0} = number of series</comment>
   </data>
 
+  <!-- File Management -->
+  <data name="File_DefaultName" xml:space="preserve">
+    <value>Messung</value>
+    <comment>Start of the suggested file name when several series are saved</comment>
+  </data>
+
   <!-- Status -->
   <data name="Spectrometer_NotCalibrated" xml:space="preserve">
     <value>Das Spektrometer ist noch nicht kalibriert.</value>

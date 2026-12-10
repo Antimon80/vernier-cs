@@ -55,6 +55,9 @@ public static class AppResources
     public static string DataManager_DeleteOne => GetString(nameof(DataManager_DeleteOne));
     public static string DataManager_DeleteMany => GetString(nameof(DataManager_DeleteMany));
 
+    // File Management
+    public static string File_DefaultName => GetString(nameof(File_DefaultName));
+
     // status
     public static string Spectrometer_NotCalibrated => GetString(nameof(Spectrometer_NotCalibrated));
     public static string Device_IsInitialized => GetString(nameof(Device_IsInitialized));

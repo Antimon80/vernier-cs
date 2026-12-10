@@ -18,7 +18,7 @@ public partial class DataManagerDialog : ContentPage
 
     private async void OkClicked(object? sender, EventArgs e)
     {
-        ViewModel.CommitName();
+        ViewModel.CommitNames();
 
         await Navigation.PopModalAsync();
     }

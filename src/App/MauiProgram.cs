@@ -5,6 +5,8 @@ using App.ViewModels;
 using App.Views;
 using App.Services;
 using SkiaSharp.Views.Maui.Controls.Hosting;
+using CommunityToolkit.Maui;
+using CommunityToolkit.Maui.Storage;
 
 namespace App
 {
@@ -16,7 +18,7 @@ namespace App
 
             var builder = MauiApp.CreateBuilder();
 
-            builder.UseMauiApp<App>().ConfigureFonts(fonts =>
+            builder.UseMauiApp<App>().UseMauiCommunityToolkit().ConfigureFonts(fonts =>
             {
                 fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                 fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
@@ -79,6 +81,8 @@ namespace App
             builder.Services.AddTransient<MeasurementViewModel>();
 
             builder.Services.AddSingleton<LocalizationService>();
+
+            builder.Services.AddSingleton(FileSaver.Default);
 
             MauiApp app = builder.Build();
 
