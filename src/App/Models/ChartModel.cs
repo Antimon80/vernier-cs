@@ -135,6 +135,30 @@ public sealed partial class ChartModel : ObservableObject
         RefreshDisplayedSeries();
     }
 
+    /// <summary>
+    /// Shows series that were recorded in a different mode, e.g. from a file: takes over their axes,
+    /// derives the titles from them and scales to the data. The device restores its own chart
+    /// configuration when its mode changes or a measurement starts.
+    /// </summary>
+    public void ShowAxesOf(MeasurementSeries series, string title)
+    {
+        SetAxes(series.XAxis, series.YAxis);
+
+        ChartTitle = title;
+        XAxisTitle = series.XAxis.Header;
+        YAxisTitle = series.YAxis.Header;
+
+        XAxisLowerLimit = null;
+        XAxisUpperLimit = null;
+        YAxisLowerLimit = null;
+        YAxisUpperLimit = null;
+
+        ShowSpectrumStrip = series.XAxis.Unit == "nm";
+        FollowLiveX = false;
+
+        AutoscaleFull();
+    }
+
     private static (double Minimum, double Maximum) GetRangeWithPadding(IReadOnlyList<double> values, double paddingFraction = 0.05)
     {
         double min = values.Min();

@@ -63,6 +63,13 @@ public sealed partial class SpectroVisMeasurementViewModel : ObservableObject, I
     private readonly MeasurementDataSet _data;
 
     /// <summary>
+    /// Axes this view model last configured the chart for. The chart may meanwhile show other
+    /// axes (e.g. an opened file); that view is kept until these axes change.
+    /// </summary>
+    private SeriesAxis? _configuredXAxis;
+    private SeriesAxis? _configuredYAxis;
+
+    /// <summary>
     /// Indicates whether event subscriptions have already been removed.
     /// </summary>
     private bool _disposed;
@@ -375,6 +382,11 @@ public sealed partial class SpectroVisMeasurementViewModel : ObservableObject, I
 
         (SeriesAxis xAxis, SeriesAxis yAxis) = GetLiveSeriesAxis();
 
+        if (_chart.XAxis != xAxis || _chart.YAxis != yAxis)
+        {
+            RefreshChartConfiguration(force: true);
+        }
+
         _data.StartLive(GetNamePrefix(), xAxis, yAxis, AcquisitionMode == AcquisitionMode.EventTriggered ? SeriesStyle.Points : SeriesStyle.Line);
 
         _data.Live?.Metadata["Device"] = Model.ToString();
@@ -492,14 +504,17 @@ public sealed partial class SpectroVisMeasurementViewModel : ObservableObject, I
     /// <summary>
     /// Selects the chart configuration associated with the current acquisition mode.
     /// </summary>
-    private void RefreshChartConfiguration()
+    private void RefreshChartConfiguration(bool force = false)
     {
         (SeriesAxis xAxis, SeriesAxis yAxis) = GetLiveSeriesAxis();
 
-        if (xAxis == _chart.XAxis && yAxis == _chart.YAxis)
+        if (!force && xAxis == _configuredXAxis && yAxis == _configuredYAxis)
         {
             return;
         }
+
+        _configuredXAxis = xAxis;
+        _configuredYAxis = yAxis;
 
         _chart.SetAxes(xAxis, yAxis);
 

@@ -211,6 +211,12 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
 
         bool wasEmpty = Data.Series.Count == 0;
         Data.AddLoaded(loaded);
+
+        if (!loaded.Any(series => series.XAxis == Chart.XAxis && series.YAxis == Chart.YAxis))
+        {
+            Chart.ShowAxesOf(loaded[0], Path.GetFileNameWithoutExtension(picked.FileName));
+        }
+
         CurrentFilePath = wasEmpty ? picked.FullPath : null;
     }
 
