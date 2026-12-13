@@ -5,7 +5,9 @@ using CommunityToolkit.Mvvm.Input;
 namespace App.ViewModels;
 
 /// <summary>
-/// One row in the data manager: a series plus its selection state, which only exists inside the dialog.
+/// One row in the data manager: a series plus the changes made in the dialog (selection, name,
+/// visibility). Name and visibility are only written to the series by <see cref="Apply"/>, so the
+/// dialog can be cancelled.
 /// </summary>
 public sealed partial class SeriesItemViewModel(MeasurementSeries series) : ObservableObject
 {
@@ -21,20 +23,30 @@ public sealed partial class SeriesItemViewModel(MeasurementSeries series) : Obse
     public partial string EditableName { get; set; } = series.Name;
 
     /// <summary>
-    /// Applies the edited name to the series. An empty name is rejected and the old name restored.
+    /// Gets or sets whether the series will be shown in the chart.
     /// </summary>
-    public void CommitName()
+    [ObservableProperty]
+    public partial bool IsVisible { get; set; } = series.IsVisible;
+
+    /// <summary>
+    /// Rejects an empty name by restoring the series' current name. Called when editing finishes.
+    /// </summary>
+    public void ValidateName()
     {
         string name = EditableName.Trim();
 
-        if (name.Length == 0)
-        {
-            EditableName = Series.Name;
-            return;
-        }
+        EditableName = name.Length == 0 ? Series.Name : name;
+    }
 
-        Series.Name = name;
-        EditableName = name;
+    /// <summary>
+    /// Writes the changes made in the dialog to the series.
+    /// </summary>
+    public void Apply()
+    {
+        ValidateName();
+
+        Series.Name = EditableName;
+        Series.IsVisible = IsVisible;
     }
 
     /// <summary>
@@ -43,7 +55,7 @@ public sealed partial class SeriesItemViewModel(MeasurementSeries series) : Obse
     [RelayCommand]
     private void ToggleVisibility()
     {
-        Series.IsVisible = !Series.IsVisible;
+        IsVisible = !IsVisible;
     }
 
 }

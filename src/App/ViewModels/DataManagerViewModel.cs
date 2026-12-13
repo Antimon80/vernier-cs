@@ -54,11 +54,14 @@ public sealed partial class DataManagerViewModel : ObservableObject
     [ObservableProperty]
     public partial bool AllSelected { get; set; }
 
-    public void CommitNames()
+    /// <summary>
+    /// Writes all changes made in the dialog (names, visibility) to the series.
+    /// </summary>
+    public void ApplyChanges()
     {
         foreach (SeriesItemViewModel item in Items)
         {
-            item.CommitName();
+            item.Apply();
         }
     }
 
@@ -141,7 +144,7 @@ public sealed partial class DataManagerViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(HasSelection))]
     private async Task SaveSelected(CancellationToken ct)
     {
-        CommitNames();
+        ApplyChanges();
 
         List<MeasurementSeries> selected = [.. _data.Series.Where(series => Items.Any(item => item.IsSelected && item.Series == series))];
 

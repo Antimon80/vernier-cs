@@ -18,8 +18,13 @@ public partial class DataManagerDialog : ContentPage
 
     private async void OkClicked(object? sender, EventArgs e)
     {
-        ViewModel.CommitNames();
+        ViewModel.ApplyChanges();
 
+        await Navigation.PopModalAsync();
+    }
+
+    private async void CancelClicked(object? sender, EventArgs e)
+    {
         await Navigation.PopModalAsync();
     }
 
@@ -27,7 +32,7 @@ public partial class DataManagerDialog : ContentPage
     {
         if (sender is Entry { BindingContext: SeriesItemViewModel item })
         {
-            item.CommitName();
+            item.ValidateName();
         }
     }
 
