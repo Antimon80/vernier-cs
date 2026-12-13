@@ -214,6 +214,23 @@
     <value>Datenpunkte behalten ist für den aktuellen Gerätezustand nicht verfügbar</value>
     <comment/>
   </data>
+  <data name="Dialog_ShowDetails" xml:space="preserve">
+    <value>Details anzeigen</value>
+    <comment/>
+  </data>
+  <data name="Dialog_HideDetails" xml:space="preserve">
+    <value>Details ausblenden</value>
+    <comment/>
+  </data>
+  <data name="Dialog_CopyDetails" xml:space="preserve">
+    <value>Details kopieren</value>
+    <comment/>
+  </data>
+  <data name="Dialog_LogHint" xml:space="preserve">
+    <value>Ausführliche Angaben stehen in der Logdatei im Ordner:
+{0}</value>
+    <comment>{0} = log folder</comment>
+  </data>
 
   <!-- DataManager -->
   <data name="DataManager_Empty" xml:space="preserve">

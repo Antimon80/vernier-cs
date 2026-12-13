@@ -41,7 +41,11 @@ public static class AppResources
     public static string Dialog_Delete => GetString(nameof(Dialog_Delete));
     public static string Dialog_CannotCalibrate => GetString(nameof(Dialog_CannotCalibrate));
     public static string Dialog_CannotKeepDataPoint => GetString(nameof(Dialog_CannotKeepDataPoint));
-    
+    public static string Dialog_ShowDetails => GetString(nameof(Dialog_ShowDetails));
+    public static string Dialog_HideDetails => GetString(nameof(Dialog_HideDetails));
+    public static string Dialog_CopyDetails => GetString(nameof(Dialog_CopyDetails));
+    public static string Dialog_LogHint => GetString(nameof(Dialog_LogHint));
+
     // DataManager
     public static string DataManager_Empty => GetString(nameof(DataManager_Empty));
     public static string DataManager_SelectAll => GetString(nameof(DataManager_SelectAll));

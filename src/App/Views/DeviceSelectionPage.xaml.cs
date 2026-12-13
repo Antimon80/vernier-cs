@@ -1,5 +1,7 @@
 using App.ViewModels;
 using App.Resources.Strings;
+using App.Util;
+using Backend.Util;
 
 namespace App.Views;
 
@@ -50,7 +52,8 @@ public partial class DeviceSelectionPage : ContentPage
         }
         catch (Exception ex)
         {
-            await DisplayAlertAsync(AppResources.DeviceSelection_ConnectionFailed, ex.Message, AppResources.Dialog_Ok);
+            await ViewModelHelpers.ShowErrorAsync(AppResources.DeviceSelection_ConnectionFailed, ex,
+                "APP.DEVICE.CONNECT_FAILED", DiagnosticCategory.Connection);
         }
     }
 }

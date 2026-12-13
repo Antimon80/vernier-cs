@@ -214,6 +214,23 @@
     <value>Capturing single data points is not available for the current device state</value>
     <comment/>
   </data>
+  <data name="Dialog_ShowDetails" xml:space="preserve">
+    <value>Show details</value>
+    <comment/>
+  </data>
+  <data name="Dialog_HideDetails" xml:space="preserve">
+    <value>Hide details</value>
+    <comment/>
+  </data>
+  <data name="Dialog_CopyDetails" xml:space="preserve">
+    <value>Copy details</value>
+    <comment/>
+  </data>
+  <data name="Dialog_LogHint" xml:space="preserve">
+    <value>Full information is in the log file in the folder:
+{0}</value>
+    <comment>{0} = log folder</comment>
+  </data>
 
   <!-- DataManager -->
   <data name="DataManager_Empty" xml:space="preserve">

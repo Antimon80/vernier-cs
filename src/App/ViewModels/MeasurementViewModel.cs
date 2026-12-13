@@ -202,11 +202,9 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            _diagnostics.ReportException("APP.FILE.OPEN_FAILED", DiagnosticCategory.Files,
-                $"The file '{picked.FileName}' could not be opened.", ex, operation: "Open file");
-
             await ViewModelHelpers.ShowErrorAsync(
-                new InvalidDataException(string.Format(AppResources.File_CannotOpen, picked.FileName), ex));
+                string.Format(AppResources.File_CannotOpen, picked.FileName), ex,
+                "APP.FILE.OPEN_FAILED", DiagnosticCategory.Files);
             return;
         }
 
@@ -261,12 +259,9 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            _diagnostics.ReportException("APP.FILE.SAVE_FAILED", DiagnosticCategory.Files,
-                $"The file '{Path.GetFileName(CurrentFilePath)}' could not be saved.", ex, operation: "Save file");
-
             await ViewModelHelpers.ShowErrorAsync(
-                new IOException(string.Format(AppResources.File_CannotSave, Path.GetFileName(CurrentFilePath)), ex)
-            );
+                string.Format(AppResources.File_CannotSave, Path.GetFileName(CurrentFilePath)), ex,
+                "APP.FILE.SAVE_FAILED", DiagnosticCategory.Files);
             return;
         }
 
@@ -359,7 +354,7 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
     {
         if (!CurrentDevice.CanCalibrate)
         {
-            await Shell.Current.DisplayAlertAsync(AppResources.Device_Calibrate, AppResources.Dialog_CannotCalibrate, AppResources.Dialog_Ok);
+            await ViewModelHelpers.ShowMessageAsync(AppResources.Device_Calibrate, AppResources.Dialog_CannotCalibrate);
 
             return;
         }
@@ -580,7 +575,7 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
     {
         if (!DeviceViewModel.CanKeepDataPoint)
         {
-            await Shell.Current.DisplayAlertAsync(AppResources.Device_KeepDataPoint, AppResources.Dialog_CannotKeepDataPoint, AppResources.Dialog_Ok);
+            await ViewModelHelpers.ShowMessageAsync(AppResources.Device_KeepDataPoint, AppResources.Dialog_CannotKeepDataPoint);
             return;
         }
 
