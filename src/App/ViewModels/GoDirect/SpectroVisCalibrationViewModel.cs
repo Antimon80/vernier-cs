@@ -1,5 +1,5 @@
 using App.Resources.Strings;
-using App.Util;
+using App.Services;
 using Backend.Devices.GoDirect;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -117,7 +117,7 @@ public sealed partial class SpectroVisCalibrationViewModel : ObservableObject, I
         }
         catch (Exception ex)
         {
-            await ViewModelHelpers.ShowErrorAsync(ex);
+            await UserMessages.ShowErrorAsync(ex);
         }
         finally
         {
@@ -131,7 +131,7 @@ public sealed partial class SpectroVisCalibrationViewModel : ObservableObject, I
     [RelayCommand]
     private Task OpenHelp()
     {
-        return ViewModelHelpers.ShowNotImplementedAsync(AppResources.App_Help);
+        return UserMessages.ShowNotImplementedAsync(AppResources.App_Help);
     }
 
     /// <summary>

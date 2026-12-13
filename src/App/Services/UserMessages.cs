@@ -1,13 +1,12 @@
 using System.Runtime.CompilerServices;
 using System.Text;
 using App.Resources.Strings;
-using App.Services;
 using App.Views;
 using Backend.Util;
 
-namespace App.Util;
+namespace App.Services;
 
-public static class ViewModelHelpers
+public static class UserMessages
 {
     /// <summary>
     /// Shows an error to the user and records it in the diagnostics and the log file.

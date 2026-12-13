@@ -1,6 +1,6 @@
 using App.Resources.Strings;
 using App.ViewModels.GoDirect;
-using App.Util;
+using App.Services;
 
 namespace App.Views.GoDirect;
 
@@ -29,7 +29,7 @@ public partial class SpectroVisAcquisitionModeDialog : ContentPage
         }
         catch (Exception ex)
         {
-            await ViewModelHelpers.ShowErrorAsync(ex);
+            await UserMessages.ShowErrorAsync(ex);
         }
     }
 

@@ -202,7 +202,7 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            await ViewModelHelpers.ShowErrorAsync(
+            await UserMessages.ShowErrorAsync(
                 string.Format(AppResources.File_CannotOpen, picked.FileName), ex,
                 "APP.FILE.OPEN_FAILED", DiagnosticCategory.Files);
             return;
@@ -259,7 +259,7 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            await ViewModelHelpers.ShowErrorAsync(
+            await UserMessages.ShowErrorAsync(
                 string.Format(AppResources.File_CannotSave, Path.GetFileName(CurrentFilePath)), ex,
                 "APP.FILE.SAVE_FAILED", DiagnosticCategory.Files);
             return;
@@ -354,7 +354,7 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
     {
         if (!CurrentDevice.CanCalibrate)
         {
-            await ViewModelHelpers.ShowMessageAsync(AppResources.Device_Calibrate, AppResources.Dialog_CannotCalibrate);
+            await UserMessages.ShowMessageAsync(AppResources.Device_Calibrate, AppResources.Dialog_CannotCalibrate);
 
             return;
         }
@@ -575,7 +575,7 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
     {
         if (!DeviceViewModel.CanKeepDataPoint)
         {
-            await ViewModelHelpers.ShowMessageAsync(AppResources.Device_KeepDataPoint, AppResources.Dialog_CannotKeepDataPoint);
+            await UserMessages.ShowMessageAsync(AppResources.Device_KeepDataPoint, AppResources.Dialog_CannotKeepDataPoint);
             return;
         }
 
@@ -610,7 +610,7 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
     [RelayCommand(CanExecute = nameof(CanUseChartTools))]
     private Task ShowCrosshairs()
     {
-        return ViewModelHelpers.ShowNotImplementedAsync(AppResources.App_CrossHairs);
+        return UserMessages.ShowNotImplementedAsync(AppResources.App_CrossHairs);
     }
 
     [RelayCommand]
@@ -632,7 +632,7 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private Task OpenAnalysis()
     {
-        return ViewModelHelpers.ShowNotImplementedAsync(AppResources.App_DataAnalysis);
+        return UserMessages.ShowNotImplementedAsync(AppResources.App_DataAnalysis);
     }
 
     /// <summary>
@@ -654,19 +654,19 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private Task OpenSettings()
     {
-        return ViewModelHelpers.ShowNotImplementedAsync(AppResources.App_Settings);
+        return UserMessages.ShowNotImplementedAsync(AppResources.App_Settings);
     }
 
     [RelayCommand]
     private Task OpenAbout()
     {
-        return ViewModelHelpers.ShowNotImplementedAsync(AppResources.App_About);
+        return UserMessages.ShowNotImplementedAsync(AppResources.App_About);
     }
 
     [RelayCommand]
     private Task OpenHelp()
     {
-        return ViewModelHelpers.ShowNotImplementedAsync(AppResources.App_Help);
+        return UserMessages.ShowNotImplementedAsync(AppResources.App_Help);
     }
 
     /// <summary>
