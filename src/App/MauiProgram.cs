@@ -83,6 +83,7 @@ namespace App
             builder.Services.AddSingleton<LocalizationService>();
 
             builder.Services.AddSingleton(FileSaver.Default);
+            builder.Services.AddSingleton(FilePicker.Default);
 
             MauiApp app = builder.Build();
 

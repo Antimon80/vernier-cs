@@ -43,6 +43,32 @@ public static class MeasurementFile
         await JsonSerializer.SerializeAsync(stream, file, Options, ct);
     }
 
+    /// <summary>
+    /// Reads all series from the stream. They are returned frozen and confirmed, ready to be added.
+    /// </summary>
+    /// <exception cref="InvalidDataException">The file is not a valid measurement file.</exception>
+    public static async Task<IReadOnlyList<MeasurementSeries>> Read(Stream stream, CancellationToken ct = default)
+    {
+        MeasurementFileData? file = await JsonSerializer.DeserializeAsync<MeasurementFileData>(stream, Options, ct);
+
+        if (file?.Series is null)
+        {
+            throw new InvalidDataException("The file contains no measurment data.");
+        }
+
+        if (file.FormatVersion > CurrentFormatVersion)
+        {
+            throw new InvalidDataException($"The file has format version {file.FormatVersion}, but only up to {CurrentFormatVersion} is supported.");
+        }
+
+        if (file.Series.Count > MeasurementDataSet.MaximumSeriesCount)
+        {
+            throw new InvalidDataException($"The file contains more than {MeasurementDataSet.MaximumSeriesCount} series.");
+        }
+
+        return [.. file.Series.Select(FromData)];
+    }
+
     private static SeriesData ToData(MeasurementSeries series)
     {
         return new SeriesData(
@@ -63,6 +89,38 @@ public static class MeasurementFile
     private static AxisData ToData(SeriesAxis axis)
     {
         return new AxisData(axis.Title, axis.Unit, axis.Format);
+    }
+
+    private static MeasurementSeries FromData(SeriesData data)
+    {
+        if (data.X is null || data.Y is null || data.X.Length != data.Y.Length)
+        {
+            throw new InvalidDataException($"The series '{data.Name}' has inconsistent values.");
+        }
+
+        MeasurementSeries series = new(
+            data.Id,
+            data.RecordedAt,
+            FromData(data.XAxis),
+            FromData(data.YAxis),
+            data.Style,
+            data.Name,
+            Color.FromArgb(data.Color),
+            data.Metadata
+        );
+
+        series.ReplaceAll(data.X, data.Y);
+        series.Freeze();
+
+        series.IsVisible = data.IsVisible;
+        series.IsConfirmed = true;
+
+        return series;
+    }
+
+    private static SeriesAxis FromData(AxisData axis)
+    {
+        return new SeriesAxis(axis.Title, axis.Unit, axis.Format);
     }
 
     // Data classes of the file format. Their property names become the JSON field names.

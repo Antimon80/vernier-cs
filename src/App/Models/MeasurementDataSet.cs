@@ -87,6 +87,23 @@ public sealed partial class MeasurementDataSet : ObservableObject
     }
 
     /// <summary>
+    /// Adds series loaded from a file. A series keeps its saved color if it is still free,
+    /// otherwise it gets the next free one.
+    /// </summary>
+    public void AddLoaded(IEnumerable<MeasurementSeries> loaded)
+    {
+        foreach (MeasurementSeries series in loaded)
+        {
+            if (Series.Any(existing => existing.Color == series.Color))
+            {
+                series.Color = NextFreeColor();
+            }
+
+            Series.Add(series);
+        }
+    }
+
+    /// <summary>
     /// Returns the next available color that is not assigned to an existing or live series.
     /// </summary>
     private Color NextFreeColor()

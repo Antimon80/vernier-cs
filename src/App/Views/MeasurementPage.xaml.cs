@@ -69,14 +69,18 @@ public partial class MeasurementPage : ContentPage
         return await dialog.Result;
     }
 
-    private async Task<bool> ShowDeleteOldestSeriesDialog(MeasurementSeries oldest, CancellationToken ct)
+    /// <summary>
+    /// Asks whether the oldest series may be deleted to make room for new ones.
+    /// </summary>
+    private async Task<bool> ShowDeleteOldestSeriesDialog(IReadOnlyList<MeasurementSeries> oldest, CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
 
-        ConfirmDialog dialog = new(
-            AppResources.SeriesLimit_Title, string.Format(AppResources.SeriesLimit_Message, MeasurementDataSet.MaximumSeriesCount, oldest.Name),
-            AppResources.Dialog_Delete);
+        string message = oldest.Count == 1
+            ? string.Format(AppResources.SeriesLimit_Message, MeasurementDataSet.MaximumSeriesCount, oldest[0].Name)
+            : string.Format(AppResources.SeriesLimit_MessageMany, MeasurementDataSet.MaximumSeriesCount, oldest.Count);
 
+        ConfirmDialog dialog = new(AppResources.SeriesLimit_Title, message, AppResources.Dialog_Delete);
         await Navigation.PushModalAsync(dialog);
 
         return await dialog.Result;

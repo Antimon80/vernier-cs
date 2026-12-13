@@ -18,12 +18,14 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
     private const string StopIcon = "stop.png";
     private readonly DeviceManager _deviceManager;
     private readonly IFileSaver _fileSaver;
+    private readonly IFilePicker _filePicker;
     private bool _disposed;
 
-    public MeasurementViewModel(DeviceManager deviceManager, IFileSaver fileSaver)
+    public MeasurementViewModel(DeviceManager deviceManager, IFileSaver fileSaver, IFilePicker filePicker)
     {
         _deviceManager = deviceManager ?? throw new ArgumentNullException(nameof(deviceManager));
         _fileSaver = fileSaver ?? throw new ArgumentNullException(nameof(fileSaver));
+        _filePicker = filePicker ?? throw new ArgumentNullException(nameof(filePicker));
 
         CurrentDevice = _deviceManager.CurrentDevice ?? throw new InvalidOperationException("No current device is selected.");
 
@@ -76,7 +78,7 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
     /// Asks whether the oldest series may be deleted because the maximum number of series is reached.
     /// Returns <see langword="true"/> if the user agreed.
     /// </summary>
-    public event Func<MeasurementSeries, CancellationToken, Task<bool>>? DeleteOldestSeriesDialogRequested;
+    public event Func<IReadOnlyList<MeasurementSeries>, CancellationToken, Task<bool>>? DeleteOldestSeriesDialogRequested;
 
     /// <summary>
     /// Shows the data manager for the given view model.
@@ -93,6 +95,7 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
     [NotifyCanExecuteChangedFor(nameof(OpenOperatingModeCommand))]
     [NotifyCanExecuteChangedFor(nameof(OpenAcquisitionModeCommand))]
     [NotifyCanExecuteChangedFor(nameof(CalibrateCommand))]
+    [NotifyCanExecuteChangedFor(nameof(OpenFileCommand))]
     public partial bool IsMeasurementRunning { get; set; }
 
     [ObservableProperty]
@@ -156,11 +159,55 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
         }
     }
 
-    [RelayCommand]
-    private Task OpenFile()
+    /// <summary>
+    /// Lets the user pick a measurement file and adds its series to the existing ones.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanChangeMeasurementConfiguration))]
+    private async Task OpenFile(CancellationToken ct)
     {
-        return ViewModelHelpers.ShowNotImplementedAsync(AppResources.App_OpenFile);
+        FileResult? picked = await _filePicker.PickAsync(new PickOptions
+        {
+            PickerTitle = AppResources.App_OpenFile,
+            FileTypes = MeasurementFileTypes
+        });
+
+        if (picked is null)
+        {
+            return;
+        }
+
+        IReadOnlyList<MeasurementSeries> loaded;
+
+        try
+        {
+            await using Stream stream = await picked.OpenReadAsync();
+            loaded = await MeasurementFile.Read(stream, ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            System.Diagnostics.Debug.WriteLine(ex);
+
+            await ViewModelHelpers.ShowErrorAsync(
+                new InvalidDataException(string.Format(AppResources.File_CannotOpen, picked.FileName), ex));
+            return;
+        }
+
+        if (loaded.Count == 0 || !await EnsureSeriesCapacity(loaded.Count, ct))
+        {
+            return;
+        }
+
+        Data.AddLoaded(loaded);
     }
+
+    /// <summary>
+    /// File types offered by the open dialog: only the app's own measurement files.
+    /// </summary>
+    private static readonly FilePickerFileType MeasurementFileTypes = new(new Dictionary<DevicePlatform, IEnumerable<string>>
+    {
+        {DevicePlatform.WinUI, [MeasurementFile.Extension]},
+        {DevicePlatform.MacCatalyst, ["public data"]}
+    });
 
     [RelayCommand]
     private Task SaveFile()
@@ -261,7 +308,7 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
             return;
         }
 
-        if (!await EnsureSeriesCapacity(ct))
+        if (!await EnsureSeriesCapacity(1, ct))
         {
             return;
         }
@@ -321,9 +368,16 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
         }
     }
 
-    private async Task<bool> EnsureSeriesCapacity(CancellationToken ct)
+    /// <summary>
+    /// Makes room for the given number of new series if the maximum would be exceeded,
+    /// after asking the user to delete the oldest ones.
+    /// </summary>
+    /// <returns><see langword="false"/> if the user cancelled.</returns>
+    private async Task<bool> EnsureSeriesCapacity(int needed, CancellationToken ct)
     {
-        if (Data.Series.Count < MeasurementDataSet.MaximumSeriesCount)
+        int toDelete = Data.Series.Count + needed - MeasurementDataSet.MaximumSeriesCount;
+
+        if (toDelete <= 0)
         {
             return true;
         }
@@ -333,14 +387,18 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
             throw new InvalidOperationException("No delete-oldest-series dialog is registered.");
         }
 
-        MeasurementSeries oldest = Data.Series[0];
+        List<MeasurementSeries> oldest = [.. Data.Series.Take(toDelete)];
 
         if (!await DeleteOldestSeriesDialogRequested(oldest, ct))
         {
             return false;
         }
 
-        Data.Remove(oldest);
+        foreach (MeasurementSeries series in oldest)
+        {
+            Data.Remove(series);
+        }
+
         return true;
     }
 
