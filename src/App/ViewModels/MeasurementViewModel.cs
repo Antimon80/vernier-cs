@@ -89,6 +89,18 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
     public partial string PageTitle { get; set; } = AppResources.App_AppName;
 
     /// <summary>
+    /// Gets the file that "Save" writes to: the last file opened into an empty data set, or the last
+    /// file saved with all measurements. <see langword="null"/> means "Save" asks for a location.
+    /// </summary>
+    [ObservableProperty]
+    public partial string? CurrentFilePath { get; private set; }
+
+    partial void OnCurrentFilePathChanged(string? value)
+    {
+        PageTitle = value is null ? AppResources.App_AppName : $"{AppResources.App_AppName} - {Path.GetFileName(value)}";
+    }
+
+    /// <summary>
     /// Indicates whether measurement is currently active in the measurement UI.
     /// </summary>
     [ObservableProperty]
@@ -197,7 +209,9 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
             return;
         }
 
+        bool wasEmpty = Data.Series.Count == 0;
         Data.AddLoaded(loaded);
+        CurrentFilePath = wasEmpty ? picked.FullPath : null;
     }
 
     /// <summary>
@@ -209,16 +223,64 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
         {DevicePlatform.MacCatalyst, ["public data"]}
     });
 
+    /// <summary>
+    /// Saves all measurements to the current file without asking. Without a current file,
+    /// behaves like "Save as".
+    /// </summary>
     [RelayCommand]
-    private Task SaveFile()
+    private async Task SaveFile(CancellationToken ct)
     {
-        return ViewModelHelpers.ShowNotImplementedAsync(AppResources.App_SaveFile);
+        if (Data.Series.Count == 0)
+        {
+            return;
+        }
+
+        if (CurrentFilePath is null)
+        {
+            await SaveFileAs(ct);
+            return;
+        }
+
+        try
+        {
+            using MemoryStream stream = new();
+            await MeasurementFile.Write(stream, Data.Series, ct);
+            await File.WriteAllBytesAsync(CurrentFilePath, stream.ToArray(), ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            System.Diagnostics.Debug.WriteLine(ex);
+
+            await ViewModelHelpers.ShowErrorAsync(
+                new IOException(string.Format(AppResources.File_CannotSave, Path.GetFileName(CurrentFilePath)), ex)
+            );
+            return;
+        }
+
+        foreach (MeasurementSeries series in Data.Series)
+        {
+            series.IsConfirmed = true;
+        }
     }
 
+    /// <summary>
+    /// Asks for a location: directly for a single measurement, otherwise via the data manager
+    /// with all measurements preselected.
+    /// </summary>
     [RelayCommand]
-    private Task SaveFileAs()
+    private async Task SaveFileAs(CancellationToken ct)
     {
-        return ViewModelHelpers.ShowNotImplementedAsync(AppResources.App_SaveFileAs);
+        switch (Data.Series.Count)
+        {
+            case 0:
+                return;
+            case 1:
+                await SaveSeries([Data.Series[0]], ct);
+                return;
+            default:
+                await ShowDataManager(selectAll: true, ct);
+                return;
+        }
     }
 
     [RelayCommand]
@@ -430,6 +492,11 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
             item.IsConfirmed = true;
         }
 
+        if (series.Count == Data.Series.Count)
+        {
+            CurrentFilePath = result.FilePath;
+        }
+
         return true;
     }
 
@@ -494,7 +561,12 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
     }
 
     [RelayCommand]
-    private async Task OpenDataManager(CancellationToken ct)
+    private Task OpenDataManager(CancellationToken ct)
+    {
+        return ShowDataManager(selectAll: false, ct);
+    }
+
+    private async Task ShowDataManager(bool selectAll, CancellationToken ct)
     {
         if (DataManagerDialogRequested is null)
         {

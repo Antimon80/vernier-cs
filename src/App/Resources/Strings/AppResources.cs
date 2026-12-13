@@ -41,6 +41,13 @@ public static class AppResources
     public static string Dialog_Delete => GetString(nameof(Dialog_Delete));
     public static string Dialog_CannotCalibrate => GetString(nameof(Dialog_CannotCalibrate));
     public static string Dialog_CannotKeepDataPoint => GetString(nameof(Dialog_CannotKeepDataPoint));
+    
+    // DataManager
+    public static string DataManager_Empty => GetString(nameof(DataManager_Empty));
+    public static string DataManager_SelectAll => GetString(nameof(DataManager_SelectAll));
+    public static string DataManager_DeleteTitle => GetString(nameof(DataManager_DeleteTitle));
+    public static string DataManager_DeleteOne => GetString(nameof(DataManager_DeleteOne));
+    public static string DataManager_DeleteMany => GetString(nameof(DataManager_DeleteMany));
     public static string KeepSeries_Title => GetString(nameof(KeepSeries_Title));
     public static string KeepSeries_Question => GetString(nameof(KeepSeries_Question));
     public static string KeepSeries_Keep => GetString(nameof(KeepSeries_Keep));
@@ -49,16 +56,10 @@ public static class AppResources
     public static string SeriesLimit_Message => GetString(nameof(SeriesLimit_Message));
     public static string SeriesLimit_MessageMany => GetString(nameof(SeriesLimit_MessageMany));
 
-    // DataManager
-    public static string DataManager_Empty => GetString(nameof(DataManager_Empty));
-    public static string DataManager_SelectAll => GetString(nameof(DataManager_SelectAll));
-    public static string DataManager_DeleteTitle => GetString(nameof(DataManager_DeleteTitle));
-    public static string DataManager_DeleteOne => GetString(nameof(DataManager_DeleteOne));
-    public static string DataManager_DeleteMany => GetString(nameof(DataManager_DeleteMany));
-
     // File Management
     public static string File_DefaultName => GetString(nameof(File_DefaultName));
     public static string File_CannotOpen => GetString(nameof(File_CannotOpen));
+    public static string File_CannotSave => GetString(nameof(File_CannotSave));
 
     // status
     public static string Spectrometer_NotCalibrated => GetString(nameof(Spectrometer_NotCalibrated));

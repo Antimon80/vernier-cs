@@ -274,6 +274,10 @@
     <value>Die Datei „{0}“ konnte nicht geöffnet werden. Sie ist beschädigt, keine Messdatei oder stammt aus einer neueren Version der App.</value>
     <comment>{0} = file name</comment>
   </data>
+  <data name="File_CannotSave" xml:space="preserve">
+    <value>Die Datei „{0}“ konnte nicht gespeichert werden. Möglicherweise ist sie schreibgeschützt oder in einem anderen Programm geöffnet.</value>
+    <comment>{0} = file name</comment>
+  </data>
 
   <!-- Status -->
   <data name="Spectrometer_NotCalibrated" xml:space="preserve">
