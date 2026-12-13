@@ -18,11 +18,6 @@ namespace Backend.Devices.GoDirect;
 public sealed class SpectrometerSession(ILogger<SpectrometerSession>? log = null)
 {
     private readonly ILogger<SpectrometerSession>? _log = log;
-    /// <summary>
-    /// In-memory list of captured and processed spectra with timestamp and optional label.
-    /// Used for manual captures (e.g., "before/after") or later export.
-    /// </summary>
-    private readonly List<Spectrum> _snapshots = [];
     private readonly Lock _spectrumLock = new();
 
     private Spectrum? _currentSpectrum;
@@ -99,23 +94,6 @@ public sealed class SpectrometerSession(ILogger<SpectrometerSession>? log = null
     }
 
     /// <summary>
-    /// Gets copies of all processed spectra captured during this session.
-    ///
-    /// Changes made to the returned collection or its spectra do not
-    /// affect the spectra stored in the session.
-    /// </summary>
-    public IReadOnlyList<Spectrum> Snapshots
-    {
-        get
-        {
-            lock (_spectrumLock)
-            {
-                return [.. _snapshots.Select(CopySpectrum)];
-            }
-        }
-    }
-
-    /// <summary>
     /// Raised whenever a new processed live spectrum is stored.
     /// </summary>
     public event Action<Spectrum>? CurrentSpectrumChanged;
@@ -126,93 +104,6 @@ public sealed class SpectrometerSession(ILogger<SpectrometerSession>? log = null
     /// integration time.
     /// </summary>
     public event Action? StateChanged;
-
-    /// <summary>
-    /// Captures the current processed live spectrum for later overlay,
-    /// comparison or export.
-    /// </summary>
-    /// <param name="label">
-    /// Optional descriptive label for the captured spectrum.
-    /// </param>
-    /// <returns>
-    /// True if a current spectrum was available and captured;
-    /// otherwise false.
-    /// </returns>
-    public bool CaptureCurrentSpectrum(string? label = null)
-    {
-        lock (_spectrumLock)
-        {
-            if (_currentSpectrum is null)
-            {
-                return false;
-            }
-
-            Spectrum snapshot = CopySpectrum(_currentSpectrum with
-            {
-                Id = Guid.NewGuid(),
-                Label = label
-            });
-
-            _snapshots.Add(snapshot);
-            return true;
-        }
-    }
-
-    /// <summary>
-    /// Adds an already processed spectrum to the captured spectra of
-    /// this session.
-    ///
-    /// This can be used for imported spectra or processed single
-    /// measurements.
-    /// </summary>
-    public Spectrum AddSnapshot(Spectrum spectrum)
-    {
-        ArgumentNullException.ThrowIfNull(spectrum);
-
-        Spectrum snapshot = CopySpectrum(spectrum with
-        {
-            Id = Guid.NewGuid()
-        }
-        );
-
-        lock (_spectrumLock)
-        {
-            _snapshots.Add(snapshot);
-        }
-
-        return CopySpectrum(spectrum);
-    }
-
-    /// <summary>
-    /// Removes the specified captured spectrum with the specified identifier.
-    /// </summary>
-    public bool RemoveSnapshot(Guid spectrumId)
-    {
-        lock (_spectrumLock)
-        {
-            int index = _snapshots.FindIndex(spectrum => spectrum.Id == spectrumId);
-
-            if (index < 0)
-            {
-                return false;
-            }
-
-            _snapshots.RemoveAt(index);
-            return true;
-        }
-    }
-
-    /// <summary>
-    /// Removes all captured spectra while retaining the current live
-    /// spectrum and all device and calibration state.
-    /// </summary>
-    public void ClearSnapshots()
-    {
-        lock (_spectrumLock)
-        {
-            _snapshots.Clear();
-        }
-    }
 
     /// <summary>
     /// Stores a newly processed live spectrum in the session.

@@ -24,6 +24,7 @@ public enum DiagnosticCategory
     Calibration,
     Measurement,
     DataProcessing,
+    Files,
     Unexpected
 }
 

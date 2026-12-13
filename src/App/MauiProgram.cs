@@ -18,6 +18,9 @@ namespace App
 
             var builder = MauiApp.CreateBuilder();
 
+            LogFile logFile = new();
+            builder.Logging.AddProvider(new FileLoggerProvider(logFile));
+
             builder.UseMauiApp<App>().UseMauiCommunityToolkit().ConfigureFonts(fonts =>
             {
                 fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
@@ -84,6 +87,9 @@ namespace App
 
             builder.Services.AddSingleton(FileSaver.Default);
             builder.Services.AddSingleton(FilePicker.Default);
+
+            builder.Services.AddSingleton(logFile);
+            builder.Services.AddSingleton<DiagnosticsService>();
 
             MauiApp app = builder.Build();
 

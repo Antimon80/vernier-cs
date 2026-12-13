@@ -7,6 +7,7 @@ using App.Util;
 using App.Services;
 using Backend.Devices;
 using Backend.Discovery;
+using Backend.Util;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Maui.Storage;
@@ -20,13 +21,15 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
     private readonly DeviceManager _deviceManager;
     private readonly IFileSaver _fileSaver;
     private readonly IFilePicker _filePicker;
+    private readonly DiagnosticsService _diagnostics;
     private bool _disposed;
 
-    public MeasurementViewModel(DeviceManager deviceManager, IFileSaver fileSaver, IFilePicker filePicker)
+    public MeasurementViewModel(DeviceManager deviceManager, IFileSaver fileSaver, IFilePicker filePicker, DiagnosticsService diagnostics)
     {
         _deviceManager = deviceManager ?? throw new ArgumentNullException(nameof(deviceManager));
         _fileSaver = fileSaver ?? throw new ArgumentNullException(nameof(fileSaver));
         _filePicker = filePicker ?? throw new ArgumentNullException(nameof(filePicker));
+        _diagnostics = diagnostics ?? throw new ArgumentNullException(nameof(diagnostics));
 
         CurrentDevice = _deviceManager.CurrentDevice ?? throw new InvalidOperationException("No current device is selected.");
 
@@ -147,6 +150,7 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
 
         UiDiagnostics.AddDiagnostics(Diagnostics, _deviceManager.Diagnostics);
         UiDiagnostics.AddDiagnostics(Diagnostics, CurrentDevice.Diagnostics);
+        UiDiagnostics.AddDiagnostics(Diagnostics, _diagnostics.Entries);
 
         OnPropertyChanged(nameof(HasDiagnostics));
     }
@@ -198,7 +202,8 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            System.Diagnostics.Debug.WriteLine(ex);
+            _diagnostics.ReportException("APP.FILE.OPEN_FAILED", DiagnosticCategory.Files,
+                $"The file '{picked.FileName}' could not be opened.", ex, operation: "Open file");
 
             await ViewModelHelpers.ShowErrorAsync(
                 new InvalidDataException(string.Format(AppResources.File_CannotOpen, picked.FileName), ex));
@@ -256,7 +261,8 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            System.Diagnostics.Debug.WriteLine(ex);
+            _diagnostics.ReportException("APP.FILE.SAVE_FAILED", DiagnosticCategory.Files,
+                $"The file '{Path.GetFileName(CurrentFilePath)}' could not be saved.", ex, operation: "Save file");
 
             await ViewModelHelpers.ShowErrorAsync(
                 new IOException(string.Format(AppResources.File_CannotSave, Path.GetFileName(CurrentFilePath)), ex)
@@ -308,12 +314,6 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
                 await ShowDataManager(selectAll: true, ct);
                 return;
         }
-    }
-
-    [RelayCommand]
-    private Task ImportData()
-    {
-        return ViewModelHelpers.ShowNotImplementedAsync(AppResources.App_ImportData);
     }
 
     /// <summary>
@@ -504,7 +504,12 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
 
         if (!result.IsSuccessful)
         {
-            System.Diagnostics.Debug.WriteLine(result.Exception);
+            if (result.Exception is not null)
+            {
+                _diagnostics.ReportException("APP.FILE.SAVE_DIALOG_NOT_COMPLETED", DiagnosticCategory.Files,
+                    "The save dialog did not complete.", result.Exception,
+                    operation: "Save file", severity: DiagnosticSeverity.Information);
+            }
             return false;
         }
 
@@ -541,7 +546,12 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
 
         if (!result.IsSuccessful)
         {
-            System.Diagnostics.Debug.WriteLine(result.Exception);
+            if (result.Exception is not null)
+            {
+                _diagnostics.ReportException("APP.FILE.SAVE_DIALOG_NOT_COMPLETED", DiagnosticCategory.Files,
+                    "The save dialog did not complete.", result.Exception,
+                    operation: "Save file", severity: DiagnosticSeverity.Information);
+            }
             return false;
         }
 
