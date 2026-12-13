@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Globalization;
 using App.Models;
 using App.Resources.Strings;
 using App.Util;
@@ -289,10 +290,24 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
         }
     }
 
+    /// <summary>
+    /// Exports as CSV: directly for a single measurement, otherwise via the data manager with all
+    /// measurements preselected.
+    /// </summary>
     [RelayCommand]
-    private Task ExportData()
+    private async Task ExportData(CancellationToken ct)
     {
-        return ViewModelHelpers.ShowNotImplementedAsync(AppResources.App_ExportData);
+        switch (Data.Series.Count)
+        {
+            case 0:
+                return;
+            case 1:
+                await ExportSeries([Data.Series[0]], ct);
+                return;
+            default:
+                await ShowDataManager(selectAll: true, ct);
+                return;
+        }
     }
 
     [RelayCommand]
@@ -485,7 +500,7 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
         await MeasurementFile.Write(stream, series, ct);
         stream.Position = 0;
 
-        FileSaverResult result = await _fileSaver.SaveAsync(SuggestFileName(series), stream, ct);
+        FileSaverResult result = await _fileSaver.SaveAsync(SuggestFileName(series, MeasurementFile.Extension), stream, ct);
 
         if (!result.IsSuccessful)
         {
@@ -507,17 +522,44 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>
+    /// Asks for a location and exports the given series as CSV. Exporting does not count as keeping,
+    /// because a CSV file cannot be opened again.
+    /// </summary>
+    /// <returns><see langword="true"/> if the file was written.</returns>
+    private async Task<bool> ExportSeries(IReadOnlyList<MeasurementSeries> series, CancellationToken ct)
+    {
+        if (series.Count == 0)
+        {
+            return false;
+        }
+
+        using MemoryStream stream = new();
+        await CsvExport.Write(stream, series, CultureInfo.CurrentCulture, ct);
+        stream.Position = 0;
+
+        FileSaverResult result = await _fileSaver.SaveAsync(SuggestFileName(series, CsvExport.Extension), stream, ct);
+
+        if (!result.IsSuccessful)
+        {
+            System.Diagnostics.Debug.WriteLine(result.Exception);
+            return false;
+        }
+
+        return true;
+    }
+
+    /// <summary>
     /// Suggests a file name: the series name for a single series, otherwise a name with today's date.
     /// Characters that are not allowed in file names are replaced by '_'.
     /// </summary>
-    private static string SuggestFileName(IReadOnlyList<MeasurementSeries> series)
+    private static string SuggestFileName(IReadOnlyList<MeasurementSeries> series, string extension)
     {
         string name = series.Count == 1 ? series[0].Name : $"{AppResources.File_DefaultName}_{DateTime.Now:yyMMdd}";
 
         char[] invalid = Path.GetInvalidFileNameChars();
         string safeName = string.Concat(name.Select(c => invalid.Contains(c) ? '_' : c));
 
-        return safeName + MeasurementFile.Extension;
+        return safeName + extension;
     }
 
     /// <summary>
@@ -579,7 +621,7 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
             throw new InvalidOperationException("No data manager dialog is registered.");
         }
 
-        await DataManagerDialogRequested(new DataManagerViewModel(Data, SaveSeries), ct);
+        await DataManagerDialogRequested(new DataManagerViewModel(Data, SaveSeries, ExportSeries, selectAll), ct);
     }
 
     [RelayCommand]
