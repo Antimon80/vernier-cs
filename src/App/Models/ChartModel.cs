@@ -57,16 +57,16 @@ public sealed partial class ChartModel : ObservableObject
     public partial bool FollowLiveX { get; set; }
 
     [ObservableProperty]
-    public partial double XMinimum { get; set; }
+    public partial double XMinimum { get; set; } = 0;
 
     [ObservableProperty]
-    public partial double XMaximum { get; set; }
+    public partial double XMaximum { get; set; } = 1;
 
     [ObservableProperty]
-    public partial double YMinimum { get; set; }
+    public partial double YMinimum { get; set; } = 0;
 
     [ObservableProperty]
-    public partial double YMaximum { get; set; }
+    public partial double YMaximum { get; set; } = 1;
 
     /// <summary>
     /// Gets or sets the lowest value the user may enter for the x-axis range fields.

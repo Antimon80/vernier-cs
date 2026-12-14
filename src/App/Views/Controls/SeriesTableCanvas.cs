@@ -21,7 +21,7 @@ public sealed class SeriesTableCanvas : SKCanvasView
     private const float CellPadding = 8f;
     private const float FontSize = 14f;
 
-    private static readonly SKColor BackgroundColor = new(0xEE, 0xEE, 0xEE);
+    private static readonly SKColor TableBackground = new(0xEE, 0xEE, 0xEE);
     private static readonly SKColor HeaderColor = new(0xDD, 0xDD, 0xDD);
 
     private IReadOnlyList<MeasurementSeries> _series = [];
@@ -49,7 +49,7 @@ public sealed class SeriesTableCanvas : SKCanvasView
     protected override void OnPaintSurface(SKPaintSurfaceEventArgs e)
     {
         SKCanvas canvas = e.Surface.Canvas;
-        canvas.Clear(BackgroundColor);
+        canvas.Clear(TableBackground);
 
         if (Width <= 0 || Height <= 0)
         {

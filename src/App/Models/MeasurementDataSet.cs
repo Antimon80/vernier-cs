@@ -29,7 +29,7 @@ public sealed partial class MeasurementDataSet : ObservableObject
     /// Gets or sets the currently active live measurement series.
     /// </summary>
     [ObservableProperty]
-    private MeasurementSeries? _live;
+    public partial MeasurementSeries? Live { get; set; }
 
     /// <summary>
     /// Maximum number of frozen series kept at the same time.

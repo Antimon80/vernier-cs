@@ -1,13 +1,14 @@
 using App.ViewModels;
 using App.Models;
 using App.Resources.Strings;
+using Microsoft.Maui.Controls;
 
 namespace App.Views;
 
 public partial class MeasurementPage : ContentPage
 {
     private readonly MeasurementViewModel _viewModel;
-    private readonly IDeviceUiProvider _uiProvider;
+    private readonly IDeviceUiProvider? _uiProvider;
 
     public MeasurementPage(MeasurementViewModel viewModel)
     {
@@ -21,7 +22,7 @@ public partial class MeasurementPage : ContentPage
         _viewModel.DeleteOldestSeriesDialogRequested += ShowDeleteOldestSeriesDialog;
         _viewModel.DataManagerDialogRequested += ShowDataManagerDialog;
 
-        _uiProvider = DeviceUiProviderFactory.Create(_viewModel.DeviceViewModel);
+        _uiProvider = _viewModel.DeviceViewModel is null ? null : DeviceUiProviderFactory.Create(_viewModel.DeviceViewModel);
 
         RegisterDeviceDialogs();
         LoadDeviceContent();
@@ -32,18 +33,30 @@ public partial class MeasurementPage : ContentPage
     /// </summary>
     private void RegisterDeviceDialogs()
     {
-        _viewModel.OperatingModeDialogRequested += ct => _uiProvider.ShowOperatingModeDialog(Navigation, ct);
-        _viewModel.AcquisitionModeDialogRequested += ct => _uiProvider.ShowAcquisitionModeDialog(Navigation, ct);
-        _viewModel.CalibrationDialogRequested += ct => _uiProvider.ShowCalibrationDialog(Navigation, ct);
-        _viewModel.KeepDataPointDialogRequested += ct => _uiProvider.ShowKeepDataPointDialog(Navigation, ct);
+        _viewModel.OperatingModeDialogRequested += ct => _uiProvider?.ShowOperatingModeDialog(Navigation, ct) ?? Task.CompletedTask;
+        _viewModel.AcquisitionModeDialogRequested += ct => _uiProvider?.ShowAcquisitionModeDialog(Navigation, ct) ?? Task.CompletedTask;
+        _viewModel.CalibrationDialogRequested += ct => _uiProvider?.ShowCalibrationDialog(Navigation, ct) ?? Task.CompletedTask;
+        _viewModel.KeepDataPointDialogRequested += ct => _uiProvider?.ShowKeepDataPointDialog(Navigation, ct) ?? Task.CompletedTask;
     }
 
     /// <summary>
-    /// Loads the device-specific measurement view into the page.
+    /// Shows the device's status bar, or a notice when there is no usable device.
     /// </summary>
     private void LoadDeviceContent()
     {
-        DeviceContentHost.Content = _uiProvider.CreateMeasurementView();
+        if (_uiProvider is not null)
+        {
+            DeviceContentHost.Content = _uiProvider.CreateMeasurementView();
+            return;
+        }
+
+        Label notice = new()
+        {
+            FontSize = 18,
+            TextColor = Colors.Grey,
+            Padding = new Thickness(8, 4)
+        };
+        notice.SetBinding(Label.TextProperty, nameof(MeasurementViewModel.DeviceNotice));
     }
 
     /// <summary>

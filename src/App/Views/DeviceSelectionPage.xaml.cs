@@ -33,8 +33,7 @@ public partial class DeviceSelectionPage : ContentPage
 
     private async void OnDeviceButtonClicked(object? sender, EventArgs e)
     {
-        if (sender is not Button button ||
-            button.BindingContext is not DeviceSelectionItem item)
+        if (sender is not Button button || button.BindingContext is not DeviceSelectionItem item)
         {
             return;
         }
@@ -42,18 +41,25 @@ public partial class DeviceSelectionPage : ContentPage
         try
         {
             await _viewModel.ConnectDeviceAsync(item.Index);
-
-            IServiceProvider services = Handler!.MauiContext!.Services;
-
-            Page nextPage = services.GetRequiredService<MeasurementPage>();
-
-            NavigationPage.SetHasBackButton(nextPage, false);
-            await Navigation.PushAsync(nextPage);
+            await OpenMeasurementPage();
         }
         catch (Exception ex)
         {
             await UserMessages.ShowErrorAsync(AppResources.DeviceSelection_ConnectionFailed, ex,
                 "APP.DEVICE.CONNECT_FAILED", DiagnosticCategory.Connection);
         }
+    }
+
+    private async void OnContinueWithoutDeviceClicked(object? sender, EventArgs e)
+    {
+        await OpenMeasurementPage();
+    }
+
+    private async Task OpenMeasurementPage()
+    {
+        Page nextPage = Handler!.MauiContext!.Services.GetRequiredService<MeasurementPage>();
+
+        NavigationPage.SetHasBackButton(nextPage, false);
+        await Navigation.PushAsync(nextPage);
     }
 }

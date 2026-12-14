@@ -184,6 +184,10 @@
     <value>Initialisierung fehlgeschlagen: {0}</value>
     <comment/>
   </data>
+  <data name="DeviceSelection_ContinueWithoutDevice" xml:space="preserve">
+    <value>Ohne Gerät fortfahren</value>
+    <comment/>
+  </data>
 
   <!-- Common Dialogs -->
   <data name="Dialog_Ok" xml:space="preserve">
@@ -316,6 +320,14 @@
   <data name="Spectrometer_CurrentOperatingMode" xml:space="preserve">
     <value>Betriebsmodus:</value>
     <comment/>
+  </data>
+  <data name="Device_NoDevice" xml:space="preserve">
+    <value>Kein Gerät verbunden. Messdateien können geöffnet und ausgewertet werden.</value>
+    <comment/>
+  </data>
+  <data name="Device_DeviceNotSupported" xml:space="preserve">
+    <value>Das Gerät „{0}“ wird von der Messoberfläche noch nicht unterstützt.</value>
+    <comment>{0} = device name</comment>
   </data>
 
   <!-- Tooltips -->

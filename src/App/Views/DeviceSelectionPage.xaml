@@ -3,12 +3,13 @@
              xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:util="clr-namespace:App.Util"
+             xmlns:strings="clr-namespace:App.Resources.Strings"
              Title="Messwerk">
     <ContentPage.Resources>
         <util:InvertedBoolConverter x:Key="InvertedBoolConverter"/>
     </ContentPage.Resources>
     <Grid Padding="40"
-          RowDefinitions="Auto,Auto,*,Auto"
+          RowDefinitions="Auto,Auto,*,Auto,Auto"
           RowSpacing="18">
         <Label Grid.Row="0"
                Text="Angeschlossenes Gerät wählen (es kann nur eine Verbindung hergestellt werden):"
@@ -26,8 +27,8 @@
                    TextColor="Gray"/>
         </HorizontalStackLayout>
         <CollectionView Grid.Row="2"
-                ItemsSource="{Binding Devices}"
-                SelectionMode="None">
+                        ItemsSource="{Binding Devices}"
+                        SelectionMode="None">
             <CollectionView.ItemTemplate>
                 <DataTemplate>
                     <Button Margin="0,0,0,12"
@@ -40,7 +41,12 @@
                 </DataTemplate>
             </CollectionView.ItemTemplate>
         </CollectionView>
-        <Border Grid.Row="3"
+        <Button Grid.Row="3"
+                Text="{x:Static strings:AppResources.DeviceSelection_ContinueWithoutDevice}"
+                HorizontalOptions="Start"
+                Clicked="OnContinueWithoutDeviceClicked"
+                IsEnabled="{Binding IsBusy, Converter={StaticResource InvertedBoolConverter}}"/>
+        <Border Grid.Row="4"
                 Stroke="DarkGray"
                 StrokeThickness="1"
                 Padding="10"

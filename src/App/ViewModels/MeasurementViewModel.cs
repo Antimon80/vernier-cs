@@ -31,28 +31,45 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
         _filePicker = filePicker ?? throw new ArgumentNullException(nameof(filePicker));
         _diagnostics = diagnostics ?? throw new ArgumentNullException(nameof(diagnostics));
 
-        CurrentDevice = _deviceManager.CurrentDevice ?? throw new InvalidOperationException("No current device is selected.");
+        CurrentDevice = _deviceManager.CurrentDevice;
 
         Table = new(Data);
         Chart = new(Data);
         Chart.PropertyChanged += OnChartPropertyChanged;
 
         DeviceViewModel = DeviceViewModelFactory.Create(_deviceManager, Chart, Data);
-        DeviceViewModel.AutoStopRequested += OnAutoStopRequested;
+
+        if (DeviceViewModel is not null)
+        {
+            DeviceViewModel.AutoStopRequested += OnAutoStopRequested;
+        }
+
+        DeviceNotice = CurrentDevice is null ? AppResources.Device_NoDevice : string.Format(AppResources.Device_DeviceNotSupported, CurrentDevice.DeviceName);
+
 
         RefreshDeviceState();
     }
 
     /// <summary>
-    /// Gets the currently selected device.
+    /// Gets the connected device, or <see langword="null"/> when working without a device.
     /// </summary>
-    public IDevice CurrentDevice { get; }
+    public IDevice? CurrentDevice { get; private set; }
 
     /// <summary>
-    /// Device-specific view model used by the content area.
-    /// The generic page does not inspect this object directly.
+    /// Gets the device-specific view model, or <see langword="null"/> if no device is connected
+    /// or its type is not supported yet. The page rebuilds its device part when this changes.
     /// </summary>
-    public IDeviceMeasurementViewModel DeviceViewModel { get; }
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasDevice))]
+    public partial IDeviceMeasurementViewModel? DeviceViewModel { get; private set; }
+
+    public bool HasDevice => DeviceViewModel is not null;
+
+    /// <summary>
+    /// Gets the text shown instead of the device's status bar when there is no usable device.
+    /// </summary>
+    [ObservableProperty]
+    public partial string DeviceNotice { get; private set; } = string.Empty;
 
     /// <summary>
     /// Measurement data shared between the generic measurement page and the device-specific view model.
@@ -129,16 +146,25 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
     /// </summary>
     public void RefreshDeviceState()
     {
-        HasOperatingModeSelection = DeviceViewModel.HasOperatingModeSelection;
-        HasKeepDataPointCommand = DeviceViewModel.CanKeepDataPoint;
+        HasOperatingModeSelection = DeviceViewModel?.HasOperatingModeSelection ?? false;
+        HasKeepDataPointCommand = DeviceViewModel?.CanKeepDataPoint ?? false;
 
-        DeviceViewModel.Refresh();
+        DeviceViewModel?.Refresh();
 
         RefreshDiagnostics();
 
         ToggleMeasurementCommand.NotifyCanExecuteChanged();
         KeepDataPointCommand.NotifyCanExecuteChanged();
         CalibrateCommand.NotifyCanExecuteChanged();
+    }
+
+    partial void OnDeviceViewModelChanged(IDeviceMeasurementViewModel? value)
+    {
+        ToggleMeasurementCommand.NotifyCanExecuteChanged();
+        CalibrateCommand.NotifyCanExecuteChanged();
+        OpenOperatingModeCommand.NotifyCanExecuteChanged();
+        OpenAcquisitionModeCommand.NotifyCanExecuteChanged();
+        KeepDataPointCommand.NotifyCanExecuteChanged();
     }
 
     /// <summary>
@@ -149,7 +175,12 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
         Diagnostics.Clear();
 
         UiDiagnostics.AddDiagnostics(Diagnostics, _deviceManager.Diagnostics);
-        UiDiagnostics.AddDiagnostics(Diagnostics, CurrentDevice.Diagnostics);
+
+        if (CurrentDevice is not null)
+        {
+            UiDiagnostics.AddDiagnostics(Diagnostics, CurrentDevice.Diagnostics);
+        }
+
         UiDiagnostics.AddDiagnostics(Diagnostics, _diagnostics.Entries);
 
         OnPropertyChanged(nameof(HasDiagnostics));
@@ -167,7 +198,11 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
 
         _disposed = true;
 
-        DeviceViewModel.AutoStopRequested -= OnAutoStopRequested;
+        if (DeviceViewModel is not null)
+        {
+            DeviceViewModel.AutoStopRequested -= OnAutoStopRequested;
+        }
+
         Chart.PropertyChanged -= OnChartPropertyChanged;
 
         if (DeviceViewModel is IDisposable disposable)
@@ -314,10 +349,10 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
     /// <summary>
     /// Opens the operating-mode dialog when measurement is not running.
     /// </summary>
-    [RelayCommand(CanExecute = nameof(CanChangeMeasurementConfiguration))]
+    [RelayCommand(CanExecute = nameof(CanConfigureDevice))]
     private async Task OpenOperatingMode(CancellationToken ct)
     {
-        if (!DeviceViewModel.HasOperatingModeSelection)
+        if (DeviceViewModel is not { HasOperatingModeSelection: true })
         {
             return;
         }
@@ -334,7 +369,7 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
     /// <summary>
     /// Opens the acquisition-mode dialog when measurement is not running.
     /// </summary>
-    [RelayCommand(CanExecute = nameof(CanChangeMeasurementConfiguration))]
+    [RelayCommand(CanExecute = nameof(CanConfigureDevice))]
     private async Task OpenAcquisitionMode(CancellationToken ct)
     {
         if (AcquisitionModeDialogRequested is null)
@@ -352,7 +387,7 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
     [RelayCommand(CanExecute = nameof(CanCalibrate))]
     private async Task Calibrate(CancellationToken ct)
     {
-        if (!CurrentDevice.CanCalibrate)
+        if (CurrentDevice is not { CanCalibrate: true })
         {
             await UserMessages.ShowMessageAsync(AppResources.Device_Calibrate, AppResources.Dialog_CannotCalibrate);
 
@@ -399,7 +434,7 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
         IsMeasurementRunning = true;
         RecordingIcon = StopIcon;
 
-        DeviceViewModel.OnMeasurementStarted();
+        DeviceViewModel?.OnMeasurementStarted();
 
         RefreshDeviceState();
     }
@@ -409,7 +444,7 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
         IsMeasurementRunning = false;
         RecordingIcon = StartIcon;
 
-        DeviceViewModel.OnMeasurementStopped();
+        DeviceViewModel?.OnMeasurementStopped();
         Data.FreezeLive();
 
         RefreshDeviceState();
@@ -573,7 +608,7 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
     [RelayCommand(CanExecute = nameof(CanKeepDataPoint))]
     private async Task KeepDataPoint(CancellationToken ct)
     {
-        if (!DeviceViewModel.CanKeepDataPoint)
+        if (DeviceViewModel is not { CanKeepDataPoint: true })
         {
             await UserMessages.ShowMessageAsync(AppResources.Device_KeepDataPoint, AppResources.Dialog_CannotKeepDataPoint);
             return;
@@ -687,11 +722,19 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>
+    /// Determines whether device settings (operating mode, acquisition mode) can be changed.
+    /// </summary>
+    private bool CanConfigureDevice()
+    {
+        return HasDevice && !IsMeasurementRunning;
+    }
+
+    /// <summary>
     /// Determines whether calibration can currently be started.
     /// </summary>
     private bool CanCalibrate()
     {
-        return !IsMeasurementRunning && CurrentDevice.CanCalibrate;
+        return !IsMeasurementRunning && HasDevice && CurrentDevice is { CanCalibrate: true };
     }
 
     /// <summary>
@@ -699,7 +742,7 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
     /// </summary>
     private bool CanToggleMeasurement()
     {
-        return DeviceViewModel.CanStartMeasurement;
+        return DeviceViewModel?.CanStartMeasurement ?? false;
     }
 
     /// <summary>

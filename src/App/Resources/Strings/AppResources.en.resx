@@ -184,6 +184,10 @@
     <value>Initialization failed: {0}</value>
     <comment/>
   </data>
+  <data name="DeviceSelection_ContinueWithoutDevice" xml:space="preserve">
+    <value>Continue without device</value>
+    <comment/>
+  </data>
 
   <!-- Common Dialogs -->
   <data name="Dialog_ErrorTitle" xml:space="preserve">
@@ -316,6 +320,14 @@
   <data name="Spectrometer_CurrentOperatingMode" xml:space="preserve">
     <value>Operating mode:</value>
     <comment/>
+  </data>
+  <data name="Device_NoDevice" xml:space="preserve">
+    <value>No device connected. Measurement files can be opened and analysed.</value>
+    <comment/>
+  </data>
+  <data name="Device_DeviceNotSupported" xml:space="preserve">
+    <value>The device "{0}" is not supported by the measurement view yet.</value>
+    <comment>{0} = device name</comment>
   </data>
 
   <!-- Tooltips -->

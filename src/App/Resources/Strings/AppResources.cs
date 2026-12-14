@@ -32,6 +32,7 @@ public static class AppResources
     public static string DeviceSelection_DiscoveryFailed => GetString(nameof(DeviceSelection_DiscoveryFailed));
     public static string DeviceSelection_DiscoveryFailedWithDetails => GetString(nameof(DeviceSelection_DiscoveryFailedWithDetails));
     public static string DeviceSelection_InitializationFailed => GetString(nameof(DeviceSelection_InitializationFailed));
+    public static string DeviceSelection_ContinueWithoutDevice => GetString(nameof(DeviceSelection_ContinueWithoutDevice));
 
     // common dialogs
     public static string Dialog_ErrorTitle => GetString(nameof(Dialog_ErrorTitle));
@@ -71,6 +72,8 @@ public static class AppResources
     public static string Spectrometer_IsCalibrated => GetString(nameof(Spectrometer_IsCalibrated));
     public static string Spectrometer_WhiteLamp => GetString(nameof(Spectrometer_WhiteLamp));
     public static string Spectrometer_CurrentOperatingMode => GetString(nameof(Spectrometer_CurrentOperatingMode));
+    public static string Device_NoDevice => GetString(nameof(Device_NoDevice));
+    public static string Device_DeviceNotSupported => GetString(nameof(Device_DeviceNotSupported));
 
     // tooltips
     public static string App_OpenFile => GetString(nameof(App_OpenFile));
