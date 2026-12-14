@@ -143,6 +143,7 @@ public static class AppResources
     // diagnostics dialog
     public static string Diagnostics_DialogTitle => GetString(nameof(Diagnostics_DialogTitle));
     public static string Diagnostics_NoEntries => GetString(nameof(Diagnostics_NoEntries));
+    public static string Error_Unexpected => GetString(nameof(Error_Unexpected));
 
     // miscellaneous
     public static string App_AppName => GetString(nameof(App_AppName));

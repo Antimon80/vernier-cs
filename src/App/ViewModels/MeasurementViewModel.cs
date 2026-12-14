@@ -654,13 +654,14 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private Task OpenSettings()
     {
-        return UserMessages.ShowNotImplementedAsync(AppResources.App_Settings);
+        return UserMessages.ShowNotImplementedAsync("Test: synchronous error");
     }
 
     [RelayCommand]
-    private Task OpenAbout()
+    private async Task OpenAbout()
     {
-        return UserMessages.ShowNotImplementedAsync(AppResources.App_About);
+        await Task.Delay(100);
+        throw new InvalidOperationException("Test: error after await");
     }
 
     [RelayCommand]

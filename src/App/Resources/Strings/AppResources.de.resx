@@ -563,6 +563,10 @@
     <value>Diagnosemeldungen</value>
     <comment/>
    </data>
+  <data name="Error_Unexpected" xml:space="preserve">
+    <value>Ein unerwarteter Fehler ist aufgetreten. Die App läuft weiter. Falls sie sich danach seltsam verhält, speichere deine Messungen und starte sie neu.</value>
+    <comment/>
+  </data>
 
   <!-- Miscellaneous -->
   <data name="App_AppName" xml:space="preserve">

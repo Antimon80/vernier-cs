@@ -93,6 +93,8 @@ namespace App
 
             MauiApp app = builder.Build();
 
+            UnhandledExceptionHandler.Install(logFile);
+
             deviceManager = app.Services.GetRequiredService<DeviceManager>();
 
             return app;

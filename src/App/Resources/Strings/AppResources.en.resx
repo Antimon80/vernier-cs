@@ -563,6 +563,10 @@
     <value>Diagnostics</value>
     <comment/>
    </data>
+  <data name="Error_Unexpected" xml:space="preserve">
+    <value>An unexpected error occurred. The app keeps running. If it behaves strangely afterwards, save your measurements and restart it.</value>
+    <comment/>
+  </data>
 
   <!-- Miscellaneous -->
   <data name="App_AppName" xml:space="preserve">
