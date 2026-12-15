@@ -44,6 +44,11 @@ public sealed class DeviceManager(ILoggerFactory? loggerFactory = null) : IDispo
     private List<DeviceDescriptor> _devices = [];
 
     /// <summary>
+    /// Discovery entry of the connected device, used to notice when it disappears.
+    /// </summary>
+    private DeviceDescriptor? _currentDescriptor;
+
+    /// <summary>
     /// Manager-level diagnostics.
     /// </summary>
     private readonly DiagnosticLog _diagnostics = new();
@@ -69,6 +74,13 @@ public sealed class DeviceManager(ILoggerFactory? loggerFactory = null) : IDispo
 
     public event Action<IReadOnlyList<DeviceDescriptor>>? DevicesChanged;
 
+    /// <summary>
+    /// Raised when the connected device has disappeared (unplugged or failed). At that point it has
+    /// already been disconnected and released, and <see cref="CurrentDevice"/> is null.
+    /// The argument is the device name. Raised on a background thread.
+    /// </summary>
+    public event Action<string>? CurrentDeviceLost;
+
     public IReadOnlyList<DeviceDescriptor> Devices
     {
         get
@@ -90,6 +102,10 @@ public sealed class DeviceManager(ILoggerFactory? loggerFactory = null) : IDispo
     public IReadOnlyList<DeviceDescriptor> ListDevices()
     {
         ThrowIfDisposed();
+
+        bool changed;
+        IReadOnlyList<DeviceDescriptor> snapshot;
+        string? lostDeviceName;
 
         _gate.Wait();
         try
@@ -136,9 +152,6 @@ public sealed class DeviceManager(ILoggerFactory? loggerFactory = null) : IDispo
 
             DiscoverLabQuestInterfaces(discovered);
 
-            bool changed;
-            IReadOnlyList<DeviceDescriptor> snapshot;
-
             lock (_deviceSnapshotLock)
             {
                 changed = !SameDevices(_devices, discovered);
@@ -146,19 +159,26 @@ public sealed class DeviceManager(ILoggerFactory? loggerFactory = null) : IDispo
                 snapshot = [.. _devices];
             }
 
-            _log?.LogInformation("Device discovery completed. Found {Count} supported devices(s).", _devices.Count);
+            _log?.LogInformation("Device discovery completed. Found {Count} supported devices(s).", snapshot.Count);
 
-            if (changed)
-            {
-                DevicesChanged?.Invoke(snapshot);
-            }
-
-            return snapshot;
+            lostDeviceName = ReleaseCurrentDeviceIfMissing(discovered);
         }
         finally
         {
             _gate.Release();
         }
+
+        if (lostDeviceName is not null)
+        {
+            CurrentDeviceLost?.Invoke(lostDeviceName);
+        }
+
+        if (changed)
+        {
+            DevicesChanged?.Invoke(snapshot);
+        }
+
+        return snapshot;
     }
 
     public void NotifyDeviceTopologyChanged()
@@ -268,6 +288,7 @@ public sealed class DeviceManager(ILoggerFactory? loggerFactory = null) : IDispo
                 candidate = CreateDevice(descriptor);
                 await candidate.Connect(ct).ConfigureAwait(false);
                 CurrentDevice = candidate;
+                _currentDescriptor = descriptor;
                 candidate = null;
 
                 _log?.LogInformation("Connected to {Name} " + "(VID=0x{Vid:X4}, PID=0x{Pid:X4}).",
@@ -549,12 +570,43 @@ public sealed class DeviceManager(ILoggerFactory? loggerFactory = null) : IDispo
     }
 
     /// <summary>
+    /// Checks whether the connected device is still part of the discovery result. If not, it was
+    /// unplugged or has failed: it is disconnected and released, and a diagnostic is added.
+    /// Must be called while holding the gate.
+    /// </summary>
+    /// <returns>The name of the lost device, or null if nothing was lost.</returns>
+    private string? ReleaseCurrentDeviceIfMissing(IReadOnlyList<DeviceDescriptor> discovered)
+    {
+        if (_currentDescriptor is not { } current || discovered.Any(device => device.DevicePath == current.DevicePath))
+        {
+            return null;
+        }
+
+        _diagnostics.Add(
+            code: "DEVICE.CONNECTION.LOST",
+            severity: DiagnosticSeverity.Error,
+            category: DiagnosticCategory.Connection,
+            message: $"The connection to '{current.Name}' was lost. The device was unplugged or stopped responding.",
+            technicalDetails: $"Path={current.DevicePath}",
+            operation: nameof(ListDevices),
+            source: nameof(DeviceManager)
+        );
+
+        _log?.LogWarning("Connection to {Name} lost; the device is no longer present.", current.Name);
+
+        DisconnectCurrentDevice(createDiagnostics: false, CancellationToken.None).GetAwaiter().GetResult();
+
+        return current.Name;
+    }
+
+    /// <summary>
     /// Disconnects and disposes the current device.
     /// </summary>
     private async Task DisconnectCurrentDevice(bool createDiagnostics, CancellationToken ct)
     {
         IDevice? device = CurrentDevice;
         CurrentDevice = null;
+        _currentDescriptor = null;
 
         if (device is null)
         {

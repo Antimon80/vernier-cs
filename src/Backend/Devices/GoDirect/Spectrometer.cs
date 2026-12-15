@@ -35,6 +35,16 @@ namespace Backend.Devices.GoDirect
         private const double TargetLo = 0.70;
         private const double TargetHi = 0.90;
 
+        /// <summary>
+        /// Number of failed acquisitions in a row after which the stream reports that it receives no data.
+        /// </summary>
+        private const int StreamFailuresBeforeReport = 20;
+
+        /// <summary>
+        /// Failed acquisitions in a row; reset by every successful one. Only used by the stream loop.
+        /// </summary>
+        private int _consecutiveStreamFailures;
+
         // Required ON-time of the white lamp for sanity-check during initialization
         private static readonly TimeSpan InitializationWarmup = TimeSpan.FromSeconds(5);
 
@@ -145,8 +155,8 @@ namespace Backend.Devices.GoDirect
         }
 
         /// <summary>
-        /// Stops streaming (if running), turns off lamps, clears session readiness,
-        /// and disconnects the transport.
+        /// Stops streaming (if running), turns off lamps if the device can still be reached,
+        /// clears session readiness and always disconnects the transport.
         /// </summary>
         public async Task Disconnect(CancellationToken ct = default)
         {
@@ -157,45 +167,59 @@ namespace Backend.Devices.GoDirect
                 return;
             }
 
-            await StopMeasurement(ct).ConfigureAwait(false);
-            await _exclusive.WaitAsync(ct).ConfigureAwait(false);
             try
             {
-                // Ensure all lamps off on disconnect
-                if (_model.HasWhiteLamp)
-                {
-                    await _proto.SetLamp(LampMode.White, false, ct).ConfigureAwait(false);
-                }
-                if (_model.HasLed405)
-                {
-                    await _proto.SetLamp(LampMode.Fluo405, false, ct).ConfigureAwait(false);
-                }
-                if (_model.HasLed500)
-                {
-                    await _proto.SetLamp(LampMode.Fluo500, false, ct).ConfigureAwait(false);
-                }
+                await StopMeasurement(ct).ConfigureAwait(false);
+                await _exclusive.WaitAsync(ct).ConfigureAwait(false);
 
-                StopWarmupStatusLoop();
-
-                _whiteIsOn = false;
-                if (_whiteOnStopwatch.IsRunning)
+                try
                 {
-                    _whiteOnStopwatch.Stop();
+                    try
+                    {
+                        // Ensure all lamps are off. Fails if the device was unplugged; that is fine.
+                        if (_model.HasWhiteLamp)
+                        {
+                            await _proto.SetLamp(LampMode.White, false, ct).ConfigureAwait(false);
+                        }
+                        if (_model.HasLed405)
+                        {
+                            await _proto.SetLamp(LampMode.Fluo405, false, ct).ConfigureAwait(false);
+                        }
+                        if (_model.HasLed500)
+                        {
+                            await _proto.SetLamp(LampMode.Fluo500, false, ct).ConfigureAwait(false);
+                        }
+                    }
+                    catch (Exception ex) when (ex is not OperationCanceledException)
+                    {
+                        _log?.LogWarning("Lamps could not be switched off while disconnecting: {Message}", ex.Message);
+                    }
+
+                    StopWarmupStatusLoop();
+
+                    _whiteIsOn = false;
+                    if (_whiteOnStopwatch.IsRunning)
+                    {
+                        _whiteOnStopwatch.Stop();
+                    }
+
+                    UpdateWhiteLampSessionState();
+
+                    Session.IsCalibrated = false;
+                    Session.IsInitialized = false;
+                    _streamFaulted = false;
+                    Session.RaiseStateChanged();
                 }
-
-                UpdateWhiteLampSessionState();
-
-                Session.IsCalibrated = false;
-                Session.IsInitialized = false;
-                _streamFaulted = false;
-                Session.RaiseStateChanged();
+                finally
+                {
+                    _exclusive.Release();
+                }
             }
             finally
             {
-                _exclusive.Release();
+                // Always release the USB connection, even if talking to the device failed.
+                await _transport.Disconnect(CancellationToken.None).ConfigureAwait(false);
             }
-
-            await _transport.Disconnect(ct).ConfigureAwait(false);
         }
 
         /// <summary>
@@ -787,6 +811,8 @@ namespace Backend.Devices.GoDirect
         {
             _log?.LogDebug("Measurement data stream loop started.");
 
+            _consecutiveStreamFailures = 0;
+
             while (!ct.IsCancellationRequested)
             {
                 try
@@ -797,6 +823,20 @@ namespace Backend.Devices.GoDirect
                         ushort[] raw = await _proto.AcquireRawCounts(CancellationToken.None).ConfigureAwait(false);
                         DateTimeOffset timeStamp = DateTimeOffset.UtcNow;
                         _processor.PushRaw(raw, timeStamp);
+
+                        if (_consecutiveStreamFailures >= StreamFailuresBeforeReport)
+                        {
+                            Session.Diagnostics.Add(
+                                code: "SPECTROVIS.STREAM.RECOVERED",
+                                severity: DiagnosticSeverity.Information,
+                                category: DiagnosticCategory.Measurement,
+                                message: "The spectrometer is delivering data again.",
+                                operation: nameof(StreamingLoop),
+                                source: nameof(Spectrometer)
+                            );
+                        }
+
+                        _consecutiveStreamFailures = 0;
 
                         // Notify listeners
                         try
@@ -817,6 +857,21 @@ namespace Backend.Devices.GoDirect
                 catch (Exception ex)
                 {
                     _log?.LogError(ex, "Measurement data stream error; continuing.");
+
+                    _consecutiveStreamFailures++;
+
+                    if (_consecutiveStreamFailures == StreamFailuresBeforeReport)
+                    {
+                        Session.Diagnostics.Add(
+                            code: "SPECTROVIS.STREAM.NO_DATA",
+                            severity: DiagnosticSeverity.Error,
+                            category: DiagnosticCategory.Measurement,
+                            message: "The spectrometer has stopped delivering data.",
+                            technicalDetails: ex.Message,
+                            operation: nameof(StreamingLoop),
+                            source: nameof(Spectrometer)
+                        );
+                    }
                     try
                     {
                         await Task.Delay(50, ct).ConfigureAwait(false);
