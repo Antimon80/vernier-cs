@@ -946,7 +946,7 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
         if (error is not null)
         {
             _diagnostics.ReportException("APP.DEVICE.AUTO_CONNECT_FAILED", DiagnosticCategory.Connection,
-                $"The device '{deviceName}' could not be connected automatically.", error);
+                $"The device '{deviceName}' could not be connected automatically.", error, messageArguments: [deviceName]);
         }
 
         ShowBanner(string.Format(AppResources.Banner_ConnectFailed, deviceName), isError: true, BannerSource.Connection);

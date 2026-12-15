@@ -1068,7 +1068,7 @@ namespace Backend.Devices.GoDirect
             catch (Exception ex)
             {
                 Session.Diagnostics.Add(
-                    code: "SPECTROVIS.INIT.LINEARITY_CHECK_FAILED",
+                    code: "SPECTROVIS.INIT.LINEARITY_NOT_COMPLETED",
                     severity: DiagnosticSeverity.Error,
                     category: DiagnosticCategory.Initialization,
                     message: "The CCD linearity check could not be completed.",
@@ -1214,7 +1214,7 @@ namespace Backend.Devices.GoDirect
             catch (Exception ex)
             {
                 Session.Diagnostics.Add(
-                    code: "SPECTROVIS.INIT.CCD_NOISE_CHECK_FAILED",
+                    code: "SPECTROVIS.INIT.CCD_NOISE_CHECK_NOT_COMPLETED",
                     severity: DiagnosticSeverity.Error,
                     category: DiagnosticCategory.Initialization,
                     message: "The CCD dark-noise check could not be completed.",
@@ -1263,7 +1263,7 @@ namespace Backend.Devices.GoDirect
             catch (Exception ex)
             {
                 Session.Diagnostics.Add(
-                    code: "SPECTROVIS.INIT.INTEGRATION_TIME_CHECK_FAILED",
+                    code: "SPECTROVIS.INIT.INTEGRATION_TIME_NOT_SET",
                     severity: DiagnosticSeverity.Error,
                     category: DiagnosticCategory.Initialization,
                     message: "The integration time could not be set or queried.",
@@ -1327,7 +1327,7 @@ namespace Backend.Devices.GoDirect
                 if (!MeanInRoiIsHigher(lightSpectrum, darkSpectrum, factor: 5.0))
                 {
                     Session.Diagnostics.Add(
-                        code: "SPECTROVIS.INIT.LIGHT_RESPONSE_CHECK_FAILED",
+                        code: "SPECTROVIS.INIT.LIGHT_RESPONSE_TOO_WEAK",
                         severity: DiagnosticSeverity.Error,
                         category: DiagnosticCategory.Initialization,
                         message: "The white lamp produced insufficient CCD response.",
@@ -1354,7 +1354,7 @@ namespace Backend.Devices.GoDirect
             catch (Exception ex)
             {
                 Session.Diagnostics.Add(
-                    code: "SPECTROVIS.INIT.LIGHT_RESPONSE_CHECK_FAILED",
+                    code: "SPECTROVIS.INIT.LIGHT_RESPONSE_CHECK_NOT_COMPLETED",
                     severity: DiagnosticSeverity.Error,
                     category: DiagnosticCategory.Initialization,
                     message: "The white-lamp response check could not be completed.",

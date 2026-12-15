@@ -80,10 +80,14 @@ public sealed partial class DiagnosticsService : ObservableObject
     /// <summary>
     /// Reports an exception. The calling method is recorded as source automatically.
     /// </summary>
+    /// <param name="message">English text for the log file; the diagnostics dialog shows a translation if there is one for <paramref name="code"/>.</param>
+    /// <param name="messageArguments">Values for the placeholders of the translated text, e.g. the device name.</param>
     public void ReportException(string code, DiagnosticCategory category, string message, Exception exception,
-        string? operation = null, DiagnosticSeverity severity = DiagnosticSeverity.Error, [CallerMemberName] string source = "")
+        string? operation = null, DiagnosticSeverity severity = DiagnosticSeverity.Error,
+        IReadOnlyList<string>? messageArguments = null, [CallerMemberName] string source = "")
     {
-        Report(new DiagnosticEntry(code, severity, category, message, exception.Message, operation, source), exception);
+        Report(new DiagnosticEntry(code, severity, category, message, exception.Message, operation, source,
+            MessageArguments: messageArguments), exception);
     }
 
     private void ObserveCurrentDevice()

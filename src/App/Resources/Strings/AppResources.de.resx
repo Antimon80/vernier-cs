@@ -132,6 +132,10 @@
     <value>Suche angeschlossene Geräte ...</value>
     <comment/>
   </data>
+  <data name="DeviceSelection_NoDevicesFound" xml:space="preserve">
+    <value>Kein unterstütztes Gerät gefunden. Bitte ein Gerät per USB anschliessen.</value>
+    <comment/>
+  </data>
   <data name="DeviceSelection_DeviceFoundSingular" xml:space="preserve">
     <value>1 unterstütztes Gerät gefunden.</value>
     <comment/>
@@ -697,6 +701,94 @@
   <data name="Diagnostic_DEVICE_CONNECTION_DISPOSE_FAILED" xml:space="preserve">
     <value>Die Ressourcen von „{0}“ konnten nicht sauber freigegeben werden.</value>
     <comment>{0} = device name</comment>
+  </data>
+  <data name="Diagnostic_SPECTROVIS_CALIBRATION_TARGET_BAND_NOT_REACHED" xml:space="preserve">
+    <value>Die Kalibrierung hat den angestrebten Signalbereich nicht erreicht.</value>
+    <comment/>
+  </data>
+  <data name="Diagnostic_SPECTROVIS_STREAM_NO_DATA" xml:space="preserve">
+    <value>Das Spektrometer liefert keine Messdaten mehr.</value>
+    <comment/>
+  </data>
+  <data name="Diagnostic_SPECTROVIS_STREAM_RECOVERED" xml:space="preserve">
+    <value>Das Spektrometer liefert wieder Messdaten.</value>
+    <comment/>
+  </data>
+  <data name="Diagnostic_SPECTROVIS_INIT_COMMUNICATION_FAILED" xml:space="preserve">
+    <value>Die Kommunikation mit dem Spektrometer ist bei der Initialisierung fehlgeschlagen.</value>
+    <comment/>
+  </data>
+  <data name="Diagnostic_SPECTROVIS_INIT_MODEL_CODE_READ_FAILED" xml:space="preserve">
+    <value>Der Modellcode des Geräts konnte nicht gelesen werden.</value>
+    <comment/>
+  </data>
+  <data name="Diagnostic_SPECTROVIS_INIT_LINEARITY_CHECK_FAILED" xml:space="preserve">
+    <value>Die Linearitätsprüfung des CCD-Sensors ist fehlgeschlagen.</value>
+    <comment/>
+  </data>
+  <data name="Diagnostic_SPECTROVIS_INIT_LINEARITY_CHECK_WARNING" xml:space="preserve">
+    <value>Die Linearitätsprüfung des CCD-Sensors hat eine Warnung ergeben.</value>
+    <comment/>
+  </data>
+  <data name="Diagnostic_SPECTROVIS_INIT_LINEARITY_CHECK_NOT_COMPLETED" xml:space="preserve">
+    <value>Die Linearitätsprüfung des CCD-Sensors konnte nicht abgeschlossen werden.</value>
+    <comment/>
+  </data>
+  <data name="Diagnostic_SPECTROVIS_INIT_CCD_NOISE_CHECK_FAILED" xml:space="preserve">
+    <value>Der CCD-Sensor hat bei der Prüfung des Dunkelrauschens ungültige Werte geliefert.</value>
+    <comment/>
+  </data>
+  <data name="Diagnostic_SPECTROVIS_INIT_CCD_NOISE_CHECK_WARNING" xml:space="preserve">
+    <value>Die Werte des CCD-Sensors haben bei der Prüfung des Dunkelrauschens kaum geschwankt.</value>
+    <comment/>
+  </data>
+  <data name="Diagnostic_SPECTROVIS_INIT_CCD_NOISE_CHECK_NOT_COMPLETED" xml:space="preserve">
+    <value>Die Prüfung des Dunkelrauschens konnte nicht abgeschlossen werden.</value>
+    <comment/>
+  </data>
+  <data name="Diagnostic_SPECTROVIS_INIT_CCD_DARK_REFERENCE_INVALID" xml:space="preserve">
+    <value>Der CCD-Sensor hat bei der Standard-Integrationszeit ein ungültiges Dunkelspektrum geliefert.</value>
+    <comment/>
+  </data>
+  <data name="Diagnostic_SPECTROVIS_INIT_CCD_DARK_REFERENCE_WARNING" xml:space="preserve">
+    <value>Das Dunkelspektrum bei der Standard-Integrationszeit hat kaum geschwankt.</value>
+    <comment/>
+  </data>
+  <data name="Diagnostic_SPECTROVIS_INIT_INTEGRATION_TIME_CHECK_FAILED" xml:space="preserve">
+    <value>Das Gerät hat die gewünschte Integrationszeit nicht bestätigt.</value>
+    <comment/>
+  </data>
+  <data name="Diagnostic_SPECTROVIS_INIT_INTEGRATION_TIME_NOT_SET" xml:space="preserve">
+    <value>Die Integrationszeit konnte nicht eingestellt oder abgefragt werden.</value>
+    <comment/>
+  </data>
+  <data name="Diagnostic_SPECTROVIS_INIT_LIGHT_RESPONSE_CHECK_FAILED" xml:space="preserve">
+    <value>Der CCD-Sensor hat bei der Prüfung mit der Weisslichtlampe ungültige Werte geliefert.</value>
+    <comment/>
+  </data>
+  <data name="Diagnostic_SPECTROVIS_INIT_LIGHT_RESPONSE_CHECK_WARNING" xml:space="preserve">
+    <value>Das Spektrum der Weisslichtlampe hat kaum geschwankt.</value>
+    <comment/>
+  </data>
+  <data name="Diagnostic_SPECTROVIS_INIT_LIGHT_RESPONSE_TOO_WEAK" xml:space="preserve">
+    <value>Die Weisslichtlampe hat am CCD-Sensor ein zu schwaches Signal erzeugt.</value>
+    <comment/>
+  </data>
+  <data name="Diagnostic_SPECTROVIS_INIT_LIGHT_RESPONSE_CHECK_NOT_COMPLETED" xml:space="preserve">
+    <value>Die Prüfung mit der Weisslichtlampe konnte nicht abgeschlossen werden.</value>
+    <comment/>
+  </data>
+  <data name="Diagnostic_APP_FILE_SAVE_DIALOG_NOT_COMPLETED" xml:space="preserve">
+    <value>Der Speichern-Dialog wurde nicht abgeschlossen.</value>
+    <comment/>
+  </data>
+  <data name="Diagnostic_APP_DEVICE_AUTO_CONNECT_FAILED" xml:space="preserve">
+    <value>Das Gerät „{0}“ konnte nicht automatisch verbunden werden.</value>
+    <comment>{0} = device name</comment>
+  </data>
+  <data name="Diagnostic_APP_UNHANDLED" xml:space="preserve">
+    <value>Ein unerwarteter Fehler ist aufgetreten.</value>
+    <comment/>
   </data>
 
   <!-- Miscellaneous -->

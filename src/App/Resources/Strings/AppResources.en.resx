@@ -132,6 +132,10 @@
     <value>Searching for connected devices ...</value>
     <comment/>
   </data>
+  <data name="DeviceSelection_NoDevicesFound" xml:space="preserve">
+    <value>No supported device found. Please connect a device via USB.</value>
+    <comment/>
+  </data>
   <data name="DeviceSelection_DeviceFoundSingular" xml:space="preserve">
     <value>1 supported device found.</value>
     <comment/>
@@ -536,7 +540,7 @@
       <comment/>
     </data>
 
-    <!-- DataManager -->
+  <!-- DataManager -->
   <data name="DataManager_Empty" xml:space="preserve">
     <value>There are no measurements yet.</value>
     <comment/>

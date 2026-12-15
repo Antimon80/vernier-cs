@@ -132,6 +132,10 @@
     <value>Suche angeschlossene Geräte ...</value>
     <comment/>
   </data>
+  <data name="DeviceSelection_NoDevicesFound" xml:space="preserve">
+    <value>Kein unterstütztes Gerät gefunden. Bitte ein Gerät per USB anschliessen.</value>
+    <comment/>
+  </data>
   <data name="DeviceSelection_DeviceFoundSingular" xml:space="preserve">
     <value>1 unterstütztes Gerät gefunden.</value>
     <comment/>
