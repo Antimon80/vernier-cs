@@ -16,6 +16,15 @@ public static class AppResources
             ?? $"!{name}!";
     }
 
+    /// <summary>
+    /// Returns the text for a key built at runtime (e.g. from a diagnostic code), or null if there is none.
+    /// Unlike the properties, a missing key is not an error here: the caller has a fallback.
+    /// </summary>
+    public static string? TryGetString(string name)
+    {
+        return ResourceManager.GetString(name, Culture);
+    }
+
     // device selection
     public static string DeviceSelection_Title => GetString(nameof(DeviceSelection_Title));
     public static string DeviceSelection_Searching => GetString(nameof(DeviceSelection_Searching));

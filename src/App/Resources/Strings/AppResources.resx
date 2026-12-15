@@ -274,70 +274,6 @@
     <comment>{0} = log folder</comment>
   </data>
 
-  <!-- DataManager -->
-  <data name="DataManager_Empty" xml:space="preserve">
-    <value>Es sind noch keine Messungen vorhanden.</value>
-    <comment/>
-  </data>
-  <data name="DataManager_SelectAll" xml:space="preserve">
-    <value>Alle auswählen</value>
-    <comment/>
-  </data>
-  <data name="DataManager_DeleteTitle" xml:space="preserve">
-    <value>Messungen löschen</value>
-    <comment/>
-  </data>
-  <data name="DataManager_DeleteOne" xml:space="preserve">
-    <value>Soll die Messung „{0}“ gelöscht werden? Das kann nicht rückgängig gemacht werden.</value>
-    <comment>{0} = name of the series</comment>
-  </data>
-  <data name="DataManager_DeleteMany" xml:space="preserve">
-    <value>Sollen die {0} ausgewählten Messungen gelöscht werden? Das kann nicht rückgängig gemacht werden.</value>
-    <comment>{0} = number of series</comment>
-  </data>
-  <data name="KeepSeries_Title" xml:space="preserve">
-    <value>Neue Messung</value>
-    <comment/>
-  </data>
-  <data name="KeepSeries_Question" xml:space="preserve">
-    <value>Soll die letzte Messung behalten oder verworfen werden?</value>
-    <comment/>
-  </data>
-  <data name="KeepSeries_Keep" xml:space="preserve">
-    <value>Behalten</value>
-    <comment/>
-  </data>
-  <data name="KeepSeries_Discard" xml:space="preserve">
-    <value>Verwerfen</value>
-    <comment/>
-  </data>
-  <data name="SeriesLimit_Title" xml:space="preserve">
-    <value>Zu viele Messungen</value>
-    <comment/>
-  </data>
-  <data name="SeriesLimit_Message" xml:space="preserve">
-    <value>Es sind bereits {0} Messungen vorhanden. Soll die älteste Messung „{1}“ gelöscht werden?</value>
-    <comment>{0} = maximum number of series, {1} = name of the oldest series</comment>
-  </data>
-  <data name="SeriesLimit_MessageMany" xml:space="preserve">
-    <value>Es sind höchstens {0} Messungen möglich. Sollen die {1} ältesten Messungen gelöscht werden?</value>
-    <comment>{0} = maximum number of series, {1} = number of series to delete</comment>
-  </data>
-
-  <!-- File Management -->
-  <data name="File_DefaultName" xml:space="preserve">
-    <value>Messung</value>
-    <comment>Start of the suggested file name when several series are saved</comment>
-  </data>
-  <data name="File_CannotOpen" xml:space="preserve">
-    <value>Die Datei „{0}“ konnte nicht geöffnet werden. Sie ist beschädigt, keine Messdatei oder stammt aus einer neueren Version der App.</value>
-    <comment>{0} = file name</comment>
-  </data>
-  <data name="File_CannotSave" xml:space="preserve">
-    <value>Die Datei „{0}“ konnte nicht gespeichert werden. Möglicherweise ist sie schreibgeschützt oder in einem anderen Programm geöffnet.</value>
-    <comment>{0} = file name</comment>
-  </data>
-
   <!-- Tooltips -->
   <data name="App_OpenFile" xml:space="preserve">
     <value>Datei öffnen</value>
@@ -599,6 +535,70 @@
       <value>Küvette mit reinem Lösemittel einsetzen:</value>
       <comment/>
     </data>
+
+  <!-- DataManager -->
+  <data name="DataManager_Empty" xml:space="preserve">
+    <value>Es sind noch keine Messungen vorhanden.</value>
+    <comment/>
+  </data>
+  <data name="DataManager_SelectAll" xml:space="preserve">
+    <value>Alle auswählen</value>
+    <comment/>
+  </data>
+  <data name="DataManager_DeleteTitle" xml:space="preserve">
+    <value>Messungen löschen</value>
+    <comment/>
+  </data>
+  <data name="DataManager_DeleteOne" xml:space="preserve">
+    <value>Soll die Messung „{0}“ gelöscht werden? Das kann nicht rückgängig gemacht werden.</value>
+    <comment>{0} = name of the series</comment>
+  </data>
+  <data name="DataManager_DeleteMany" xml:space="preserve">
+    <value>Sollen die {0} ausgewählten Messungen gelöscht werden? Das kann nicht rückgängig gemacht werden.</value>
+    <comment>{0} = number of series</comment>
+  </data>
+  <data name="KeepSeries_Title" xml:space="preserve">
+    <value>Neue Messung</value>
+    <comment/>
+  </data>
+  <data name="KeepSeries_Question" xml:space="preserve">
+    <value>Soll die letzte Messung behalten oder verworfen werden?</value>
+    <comment/>
+  </data>
+  <data name="KeepSeries_Keep" xml:space="preserve">
+    <value>Behalten</value>
+    <comment/>
+  </data>
+  <data name="KeepSeries_Discard" xml:space="preserve">
+    <value>Verwerfen</value>
+    <comment/>
+  </data>
+  <data name="SeriesLimit_Title" xml:space="preserve">
+    <value>Zu viele Messungen</value>
+    <comment/>
+  </data>
+  <data name="SeriesLimit_Message" xml:space="preserve">
+    <value>Es sind bereits {0} Messungen vorhanden. Soll die älteste Messung „{1}“ gelöscht werden?</value>
+    <comment>{0} = maximum number of series, {1} = name of the oldest series</comment>
+  </data>
+  <data name="SeriesLimit_MessageMany" xml:space="preserve">
+    <value>Es sind höchstens {0} Messungen möglich. Sollen die {1} ältesten Messungen gelöscht werden?</value>
+    <comment>{0} = maximum number of series, {1} = number of series to delete</comment>
+  </data>
+
+  <!-- File Management -->
+  <data name="File_DefaultName" xml:space="preserve">
+    <value>Messung</value>
+    <comment>Start of the suggested file name when several series are saved</comment>
+  </data>
+  <data name="File_CannotOpen" xml:space="preserve">
+    <value>Die Datei „{0}“ konnte nicht geöffnet werden. Sie ist beschädigt, keine Messdatei oder stammt aus einer neueren Version der App.</value>
+    <comment>{0} = file name</comment>
+  </data>
+  <data name="File_CannotSave" xml:space="preserve">
+    <value>Die Datei „{0}“ konnte nicht gespeichert werden. Möglicherweise ist sie schreibgeschützt oder in einem anderen Programm geöffnet.</value>
+    <comment>{0} = file name</comment>
+  </data>
 
   <!-- Diagnostics -->
   <data name="Diagnostics_NoEntries" xml:space="preserve">

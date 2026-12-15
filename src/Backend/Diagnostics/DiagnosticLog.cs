@@ -33,9 +33,11 @@ public sealed class DiagnosticLog
     /// <summary>
     /// Adds an entry. If an exception and a logger are given, the exception is also logged.
     /// </summary>
+    /// <param name="message">English text; the app may show a translation instead, found by <paramref name="code"/>.</param>
+    /// <param name="messageArguments">Values for the placeholders of the translated text, e.g. the device name.</param>
     public DiagnosticEntry Add(string code, DiagnosticSeverity severity, DiagnosticCategory category,
         string message, string? technicalDetails = null, string? operation = null, string? source = null,
-        Exception? exception = null, ILogger? logger = null)
+        Exception? exception = null, ILogger? logger = null, IReadOnlyList<string>? messageArguments = null)
     {
         DiagnosticEntry entry = new(
             Code: code,
@@ -44,7 +46,8 @@ public sealed class DiagnosticLog
             Message: message,
             TechnicalDetails: technicalDetails,
             Operation: operation,
-            Source: source);
+            Source: source,
+            MessageArguments: messageArguments);
 
         lock (_lock)
         {

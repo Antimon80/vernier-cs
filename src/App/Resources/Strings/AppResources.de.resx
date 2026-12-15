@@ -275,70 +275,6 @@
     <comment>{0} = log folder</comment>
   </data>
 
-  <!-- DataManager -->
-  <data name="DataManager_Empty" xml:space="preserve">
-    <value>Es sind noch keine Messungen vorhanden.</value>
-    <comment/>
-  </data>
-  <data name="DataManager_SelectAll" xml:space="preserve">
-    <value>Alle auswählen</value>
-    <comment/>
-  </data>
-  <data name="DataManager_DeleteTitle" xml:space="preserve">
-    <value>Messungen löschen</value>
-    <comment/>
-  </data>
-  <data name="DataManager_DeleteOne" xml:space="preserve">
-    <value>Soll die Messung „{0}“ gelöscht werden? Das kann nicht rückgängig gemacht werden.</value>
-    <comment>{0} = name of the series</comment>
-  </data>
-  <data name="DataManager_DeleteMany" xml:space="preserve">
-    <value>Sollen die {0} ausgewählten Messungen gelöscht werden? Das kann nicht rückgängig gemacht werden.</value>
-    <comment>{0} = number of series</comment>
-  </data>
-  <data name="KeepSeries_Title" xml:space="preserve">
-    <value>Neue Messung</value>
-    <comment/>
-  </data>
-  <data name="KeepSeries_Question" xml:space="preserve">
-    <value>Soll die letzte Messung behalten oder verworfen werden?</value>
-    <comment/>
-  </data>
-  <data name="KeepSeries_Keep" xml:space="preserve">
-    <value>Behalten</value>
-    <comment/>
-  </data>
-  <data name="KeepSeries_Discard" xml:space="preserve">
-    <value>Verwerfen</value>
-    <comment/>
-  </data>
-  <data name="SeriesLimit_Title" xml:space="preserve">
-    <value>Zu viele Messungen</value>
-    <comment/>
-  </data>
-  <data name="SeriesLimit_Message" xml:space="preserve">
-    <value>Es sind bereits {0} Messungen vorhanden. Soll die älteste Messung „{1}“ gelöscht werden?</value>
-    <comment>{0} = maximum number of series, {1} = name of the oldest series</comment>
-  </data>
-  <data name="SeriesLimit_MessageMany" xml:space="preserve">
-    <value>Es sind höchstens {0} Messungen möglich. Sollen die {1} ältesten Messungen gelöscht werden?</value>
-    <comment>{0} = maximum number of series, {1} = number of series to delete</comment>
-  </data>
-
-  <!-- File Management -->
-  <data name="File_DefaultName" xml:space="preserve">
-    <value>Messung</value>
-    <comment>Start of the suggested file name when several series are saved</comment>
-  </data>
-  <data name="File_CannotOpen" xml:space="preserve">
-    <value>Die Datei „{0}“ konnte nicht geöffnet werden. Sie ist beschädigt, keine Messdatei oder stammt aus einer neueren Version der App.</value>
-    <comment>{0} = file name</comment>
-  </data>
-  <data name="File_CannotSave" xml:space="preserve">
-    <value>Die Datei „{0}“ konnte nicht gespeichert werden. Möglicherweise ist sie schreibgeschützt oder in einem anderen Programm geöffnet.</value>
-    <comment>{0} = file name</comment>
-  </data>
-
   <!-- Tooltips -->
   <data name="App_OpenFile" xml:space="preserve">
     <value>Datei öffnen</value>
@@ -601,6 +537,70 @@
       <comment/>
     </data>
 
+  <!-- DataManager -->
+  <data name="DataManager_Empty" xml:space="preserve">
+    <value>Es sind noch keine Messungen vorhanden.</value>
+    <comment/>
+  </data>
+  <data name="DataManager_SelectAll" xml:space="preserve">
+    <value>Alle auswählen</value>
+    <comment/>
+  </data>
+  <data name="DataManager_DeleteTitle" xml:space="preserve">
+    <value>Messungen löschen</value>
+    <comment/>
+  </data>
+  <data name="DataManager_DeleteOne" xml:space="preserve">
+    <value>Soll die Messung „{0}“ gelöscht werden? Das kann nicht rückgängig gemacht werden.</value>
+    <comment>{0} = name of the series</comment>
+  </data>
+  <data name="DataManager_DeleteMany" xml:space="preserve">
+    <value>Sollen die {0} ausgewählten Messungen gelöscht werden? Das kann nicht rückgängig gemacht werden.</value>
+    <comment>{0} = number of series</comment>
+  </data>
+  <data name="KeepSeries_Title" xml:space="preserve">
+    <value>Neue Messung</value>
+    <comment/>
+  </data>
+  <data name="KeepSeries_Question" xml:space="preserve">
+    <value>Soll die letzte Messung behalten oder verworfen werden?</value>
+    <comment/>
+  </data>
+  <data name="KeepSeries_Keep" xml:space="preserve">
+    <value>Behalten</value>
+    <comment/>
+  </data>
+  <data name="KeepSeries_Discard" xml:space="preserve">
+    <value>Verwerfen</value>
+    <comment/>
+  </data>
+  <data name="SeriesLimit_Title" xml:space="preserve">
+    <value>Zu viele Messungen</value>
+    <comment/>
+  </data>
+  <data name="SeriesLimit_Message" xml:space="preserve">
+    <value>Es sind bereits {0} Messungen vorhanden. Soll die älteste Messung „{1}“ gelöscht werden?</value>
+    <comment>{0} = maximum number of series, {1} = name of the oldest series</comment>
+  </data>
+  <data name="SeriesLimit_MessageMany" xml:space="preserve">
+    <value>Es sind höchstens {0} Messungen möglich. Sollen die {1} ältesten Messungen gelöscht werden?</value>
+    <comment>{0} = maximum number of series, {1} = number of series to delete</comment>
+  </data>
+
+  <!-- File Management -->
+  <data name="File_DefaultName" xml:space="preserve">
+    <value>Messung</value>
+    <comment>Start of the suggested file name when several series are saved</comment>
+  </data>
+  <data name="File_CannotOpen" xml:space="preserve">
+    <value>Die Datei „{0}“ konnte nicht geöffnet werden. Sie ist beschädigt, keine Messdatei oder stammt aus einer neueren Version der App.</value>
+    <comment>{0} = file name</comment>
+  </data>
+  <data name="File_CannotSave" xml:space="preserve">
+    <value>Die Datei „{0}“ konnte nicht gespeichert werden. Möglicherweise ist sie schreibgeschützt oder in einem anderen Programm geöffnet.</value>
+    <comment>{0} = file name</comment>
+  </data>
+
   <!-- Diagnostics -->
   <data name="Diagnostics_NoEntries" xml:space="preserve">
     <value>Keine Diagnosemeldungen vorhanden</value>
@@ -613,6 +613,90 @@
   <data name="Error_Unexpected" xml:space="preserve">
     <value>Ein unerwarteter Fehler ist aufgetreten. Die App läuft weiter. Falls sie sich danach seltsam verhält, speichere deine Messungen und starte sie neu.</value>
     <comment/>
+  </data>
+  <data name="DiagnosticSeverity_Information" xml:space="preserve">
+    <value>Information</value>
+    <comment/>
+  </data>
+  <data name="DiagnosticSeverity_Warning" xml:space="preserve">
+    <value>Warnung</value>
+    <comment/>
+  </data>
+  <data name="DiagnosticSeverity_Error" xml:space="preserve">
+    <value>Fehler</value>
+    <comment/>
+  </data>
+  <data name="DiagnosticSeverity_Critical" xml:space="preserve">
+    <value>Kritisch</value>
+    <comment/>
+  </data>
+  <data name="DiagnosticCategory_Discovery" xml:space="preserve">
+    <value>Gerätesuche</value>
+    <comment/>
+  </data>
+  <data name="DiagnosticCategory_Connection" xml:space="preserve">
+    <value>Verbindung</value>
+    <comment/>
+  </data>
+  <data name="DiagnosticCategory_Initialization" xml:space="preserve">
+    <value>Initialisierung</value>
+    <comment/>
+  </data>
+  <data name="DiagnosticCategory_Calibration" xml:space="preserve">
+    <value>Kalibrierung</value>
+    <comment/>
+  </data>
+  <data name="DiagnosticCategory_Measurement" xml:space="preserve">
+    <value>Messung</value>
+    <comment/>
+  </data>
+  <data name="DiagnosticCategory_DataProcessing" xml:space="preserve">
+    <value>Datenverarbeitung</value>
+    <comment/>
+  </data>
+  <data name="DiagnosticCategory_Files" xml:space="preserve">
+    <value>Dateien</value>
+    <comment/>
+  </data>
+  <data name="DiagnosticCategory_Unexpected" xml:space="preserve">
+    <value>Unerwartet</value>
+    <comment/>
+  </data>
+  <data name="Diagnostic_DEVICE_DISCOVERY_SPECTROMETER_ENUMERATION_FAILED" xml:space="preserve">
+    <value>Die Suche nach Spektrometern vom Typ „{0}“ ist fehlgeschlagen.</value>
+    <comment>{0} = device model</comment>
+  </data>
+  <data name="Diagnostic_DEVICE_DISCOVERY_LABQUEST_ENUMERATION_FAILED" xml:space="preserve">
+    <value>Die Suche nach LabQuest-Geräten ist fehlgeschlagen.</value>
+    <comment/>
+  </data>
+  <data name="Diagnostic_DEVICE_DISCOVERY_HOTPLUG_REFRESH_FAILED" xml:space="preserve">
+    <value>Die Geräteliste konnte nach einer Änderung an den USB-Geräten nicht aktualisiert werden.</value>
+    <comment/>
+  </data>
+  <data name="Diagnostic_DEVICE_CONNECTION_NO_DISCOVERY_SNAPSHOT" xml:space="preserve">
+    <value>Es wurde noch kein Gerät gefunden. Bitte zuerst nach Geräten suchen.</value>
+    <comment/>
+  </data>
+  <data name="Diagnostic_DEVICE_CONNECTION_INVALID_DEVICE_INDEX" xml:space="preserve">
+    <value>Das gewählte Gerät ist nicht mehr in der Geräteliste.</value>
+    <comment/>
+  </data>
+  <data name="Diagnostic_DEVICE_CONNECTION_FAILED" xml:space="preserve">
+    <value>Das Gerät „{0}“ konnte nicht verbunden werden.</value>
+    <comment>{0} = device name</comment>
+  </data>
+  <data name="Diagnostic_DEVICE_CONNECTION_LOST" xml:space="preserve">
+    <value>Die Verbindung zu „{0}“ wurde unterbrochen. Das Gerät wurde abgezogen oder antwortet nicht mehr.</value>
+    <comment>{0} = device name</comment>
+  </data>
+  <data name="Diagnostic_DEVICE_CONNECTION_DISCONNECT_FAILED" xml:space="preserve">
+    <value>Das Gerät „{0}“ konnte nicht sauber getrennt werden.</value>
+    <comment>{0} = device name</comment>
+  </data>
+  <data name="Diagnostic_DEVICE_CONNECTION_DISPOSE_FAILED" xml:space="preserve">
+    <value>Die Ressourcen von „{0}“ konnten nicht sauber freigegeben werden.</value>
+    <comment>{0} = device name</comment>
   </data>
 
   <!-- Miscellaneous -->

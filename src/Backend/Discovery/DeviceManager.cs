@@ -139,6 +139,7 @@ public sealed class DeviceManager(ILoggerFactory? loggerFactory = null) : IDispo
                         severity: DiagnosticSeverity.Warning,
                         category: DiagnosticCategory.Discovery,
                         message: $"Spectrometer of type '{model.Name}' could not be enumerated.",
+                        messageArguments: [model.Name],
                         technicalDetails: $"VID=0x{DeviceCatalog.VernierVid:X4}; " +
                             $"PID=0x{pid:X4}; " + $"Exception={ex}",
                         operation: nameof(ListDevices),
@@ -308,6 +309,7 @@ public sealed class DeviceManager(ILoggerFactory? loggerFactory = null) : IDispo
                     severity: DiagnosticSeverity.Error,
                     category: DiagnosticCategory.Connection,
                     message: $"The device '{descriptor.Name}' could not be connected.",
+                    messageArguments: [descriptor.Name],
                     technicalDetails: $"VID=0x{descriptor.Vid:X4}; " + $"PID=0x{descriptor.Pid:X4}; " +
                         $"Path={descriptor.DevicePath}; " + $"Exception={ex}",
                     operation: nameof(Connect),
@@ -587,6 +589,7 @@ public sealed class DeviceManager(ILoggerFactory? loggerFactory = null) : IDispo
             severity: DiagnosticSeverity.Error,
             category: DiagnosticCategory.Connection,
             message: $"The connection to '{current.Name}' was lost. The device was unplugged or stopped responding.",
+            messageArguments: [current.Name],
             technicalDetails: $"Path={current.DevicePath}",
             operation: nameof(ListDevices),
             source: nameof(DeviceManager)
@@ -632,6 +635,7 @@ public sealed class DeviceManager(ILoggerFactory? loggerFactory = null) : IDispo
                     severity: DiagnosticSeverity.Warning,
                     category: DiagnosticCategory.Connection,
                     message: $"The device '{device.DeviceName}' could not be disconnected cleanly.",
+                    messageArguments: [device.DeviceName],
                     technicalDetails: $"Exception={ex}",
                     operation: nameof(Disconnect),
                     source: nameof(DeviceManager)
@@ -654,6 +658,7 @@ public sealed class DeviceManager(ILoggerFactory? loggerFactory = null) : IDispo
                     severity: DiagnosticSeverity.Warning,
                     category: DiagnosticCategory.Connection,
                     message: $"Resources belonging to '{device.DeviceName}' could not be released cleanly.",
+                    messageArguments: [device.DeviceName],
                     technicalDetails: $"Exception={ex}",
                     operation: nameof(IDisposable.Dispose),
                     source: nameof(DeviceManager)

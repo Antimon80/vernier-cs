@@ -1035,7 +1035,7 @@ namespace Backend.Devices.GoDirect
                 if (result.Level == CcdLinearity.Levels.Fail)
                 {
                     Session.Diagnostics.Add(
-                        code: "SPECTROVIS.INIT:LINEARITY_CHECK_FAILED",
+                        code: "SPECTROVIS.INIT.LINEARITY_CHECK_FAILED",
                         severity: DiagnosticSeverity.Error,
                         category: DiagnosticCategory.Initialization,
                         message: "The CCD linearity check failed",

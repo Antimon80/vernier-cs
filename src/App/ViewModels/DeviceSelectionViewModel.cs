@@ -160,15 +160,7 @@ public sealed partial class DeviceSelectionViewModel : ObservableObject, IDispos
     {
         Diagnostics.Clear();
 
-        foreach (DiagnosticEntry diagnostic in _deviceManager.Diagnostics.Entries)
-        {
-            Diagnostics.Add(new UiDiagnostics(
-                Severity: diagnostic.Severity.ToString(),
-                Category: diagnostic.Category.ToString(),
-                Code: diagnostic.Code,
-                Message: diagnostic.Message,
-                TechnicalDetails: diagnostic.TechnicalDetails ?? string.Empty));
-        }
+        UiDiagnostics.AddDiagnostics(Diagnostics, _deviceManager.Diagnostics.Entries);
 
         OnPropertyChanged(nameof(HasDiagnostics));
     }

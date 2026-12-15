@@ -39,7 +39,8 @@ public sealed record DiagnosticEntry(
     string? TechnicalDetails = null,
     string? Operation = null,
     string? Source = null,
-    DateTimeOffset? Timestamp = null)
+    DateTimeOffset? Timestamp = null,
+    IReadOnlyList<string>? MessageArguments = null)
 {
     public DateTimeOffset OccurredAt { get; } = Timestamp ?? DateTimeOffset.UtcNow;
 }

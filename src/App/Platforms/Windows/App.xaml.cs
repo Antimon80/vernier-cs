@@ -22,7 +22,7 @@ namespace App.WinUI
             UnhandledException += (_, e) =>
             {
                 e.Handled = true;
-                UnhandledExceptionHandler.HandelUiException(e.Exception);
+                UnhandledExceptionHandler.HandleUiException(e.Exception);
             };
         }
 

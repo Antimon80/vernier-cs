@@ -32,7 +32,7 @@ public static class UnhandledExceptionHandler
     /// Handles an exception on the UI thread that the platform allows us to catch:
     /// shows it to the user and logs it. The app keeps running.
     /// </summary>
-    public static void HandelUiException(Exception exception)
+    public static void HandleUiException(Exception exception)
     {
         MainThread.BeginInvokeOnMainThread(async () =>
         {
