@@ -2,7 +2,7 @@ using System.Diagnostics;
 using Backend.Measurements;
 using Backend.Protocol;
 using Backend.Transport;
-using Backend.Util;
+using Backend.Diagnostics;
 using Microsoft.Extensions.Logging;
 
 namespace Backend.Devices.GoDirect
@@ -120,7 +120,7 @@ namespace Backend.Devices.GoDirect
         public bool RequiresWarmupForCalibration => _model.HasWhiteLamp;
         public bool CanCalibrate => _model.HasWhiteLamp && Session.Mode is OperatingMode.Absorbance or OperatingMode.Transmission;
 
-        public IReadOnlyList<DiagnosticEntry> Diagnostics => Session.Diagnostics;
+        public DiagnosticLog Diagnostics => Session.Diagnostics;
 
         // Events
 
@@ -239,7 +239,7 @@ namespace Backend.Devices.GoDirect
             _lastPublishedWarmupRemainingSeconds = -1;
             Session.RaiseStateChanged();
 
-            DiagnosticEntry.ClearDiagnostics(Session.Diagnostics, DiagnosticCategory.Initialization);
+            Session.Diagnostics.Clear(DiagnosticCategory.Initialization);
             _streamFaulted = false;
 
             // Ensure measurement data stream loop is not running during initialization
@@ -324,7 +324,7 @@ namespace Backend.Devices.GoDirect
 
                 if (!inBand)
                 {
-                    DiagnosticEntry.AddDiagnostic(Session.Diagnostics,
+                    Session.Diagnostics.Add(
                             code: "SPECTROVIS.CALIBRATION.TARGET_BAND_NOT_REACHED",
                             severity: DiagnosticSeverity.Warning,
                             category: DiagnosticCategory.Calibration,
@@ -913,7 +913,7 @@ namespace Backend.Devices.GoDirect
             }
             catch (Exception ex)
             {
-                DiagnosticEntry.AddDiagnostic(Session.Diagnostics,
+                Session.Diagnostics.Add(
                     code: "SPECTROVIS.INIT.COMMUNICATION_FAILED",
                     severity: DiagnosticSeverity.Error,
                     category: DiagnosticCategory.Initialization,
@@ -948,7 +948,7 @@ namespace Backend.Devices.GoDirect
             }
             catch (Exception ex)
             {
-                DiagnosticEntry.AddDiagnostic(Session.Diagnostics,
+                Session.Diagnostics.Add(
                     code: "SPECTROVIS.INIT.MODEL_CODE_READ_FAILED",
                     severity: DiagnosticSeverity.Error,
                     category: DiagnosticCategory.Initialization,
@@ -979,7 +979,7 @@ namespace Backend.Devices.GoDirect
 
                 if (result.Level == CcdLinearity.Levels.Fail)
                 {
-                    DiagnosticEntry.AddDiagnostic(Session.Diagnostics,
+                    Session.Diagnostics.Add(
                         code: "SPECTROVIS.INIT:LINEARITY_CHECK_FAILED",
                         severity: DiagnosticSeverity.Error,
                         category: DiagnosticCategory.Initialization,
@@ -994,7 +994,7 @@ namespace Backend.Devices.GoDirect
 
                 if (result.Level == CcdLinearity.Levels.Warn)
                 {
-                    DiagnosticEntry.AddDiagnostic(Session.Diagnostics,
+                    Session.Diagnostics.Add(
                         code: "SPECTROVIS.INIT.LINEARITY_CHECK_WARNING",
                         severity: DiagnosticSeverity.Warning,
                         category: DiagnosticCategory.Initialization,
@@ -1012,7 +1012,7 @@ namespace Backend.Devices.GoDirect
             }
             catch (Exception ex)
             {
-                DiagnosticEntry.AddDiagnostic(Session.Diagnostics,
+                Session.Diagnostics.Add(
                     code: "SPECTROVIS.INIT.LINEARITY_CHECK_FAILED",
                     severity: DiagnosticSeverity.Error,
                     category: DiagnosticCategory.Initialization,
@@ -1054,7 +1054,7 @@ namespace Backend.Devices.GoDirect
 
                 if (!ValidateCcdSpectrum(darkSpectrum1, "dark-noise@integrationTime1", out string? firstError, out bool firstWarning))
                 {
-                    DiagnosticEntry.AddDiagnostic(Session.Diagnostics,
+                    Session.Diagnostics.Add(
                         code: "SPECTROVIS.INIT.CCD_NOISE_CHECK_FAILED",
                         severity: DiagnosticSeverity.Error,
                         category: DiagnosticCategory.Initialization,
@@ -1068,7 +1068,7 @@ namespace Backend.Devices.GoDirect
 
                 if (firstWarning)
                 {
-                    DiagnosticEntry.AddDiagnostic(Session.Diagnostics,
+                    Session.Diagnostics.Add(
                         code: "SPECTROVIS.INIT.CCD_NOISE_CHECK_WARNING",
                         severity: DiagnosticSeverity.Warning,
                         category: DiagnosticCategory.Initialization,
@@ -1088,7 +1088,7 @@ namespace Backend.Devices.GoDirect
 
                 if (!ValidateCcdSpectrum(darkSpectrum2, "dark-noise@integrationTime2", out string? secondError, out bool secondWarning))
                 {
-                    DiagnosticEntry.AddDiagnostic(Session.Diagnostics,
+                    Session.Diagnostics.Add(
                         code: "SPECTROVIS.INIT.CCD_NOISE_CHECK_FAILED",
                         severity: DiagnosticSeverity.Error,
                         category: DiagnosticCategory.Initialization,
@@ -1102,7 +1102,7 @@ namespace Backend.Devices.GoDirect
 
                 if (secondWarning)
                 {
-                    DiagnosticEntry.AddDiagnostic(Session.Diagnostics,
+                    Session.Diagnostics.Add(
                         code: "SPECTROVIS.INIT.CCD_NOISE_CHECK_WARNING",
                         severity: DiagnosticSeverity.Warning,
                         category: DiagnosticCategory.Initialization,
@@ -1124,7 +1124,7 @@ namespace Backend.Devices.GoDirect
 
                 if (!ValidateCcdSpectrum(darkSpectrum3, "dark spectrum at default integration time", out string? defaultError, out bool defaultWarning))
                 {
-                    DiagnosticEntry.AddDiagnostic(Session.Diagnostics,
+                    Session.Diagnostics.Add(
                         code: "SPECTROVIS.INIT.CCD_DARK_REFERENCE_INVALID",
                         severity: DiagnosticSeverity.Error,
                         category: DiagnosticCategory.Initialization,
@@ -1138,7 +1138,7 @@ namespace Backend.Devices.GoDirect
 
                 if (defaultWarning)
                 {
-                    DiagnosticEntry.AddDiagnostic(Session.Diagnostics,
+                    Session.Diagnostics.Add(
                         code: "SPECTROVIS.INIT.CCD_DARK_REFERENCE_WARNING",
                         severity: DiagnosticSeverity.Warning,
                         category: DiagnosticCategory.Initialization,
@@ -1158,7 +1158,7 @@ namespace Backend.Devices.GoDirect
             }
             catch (Exception ex)
             {
-                DiagnosticEntry.AddDiagnostic(Session.Diagnostics,
+                Session.Diagnostics.Add(
                     code: "SPECTROVIS.INIT.CCD_NOISE_CHECK_FAILED",
                     severity: DiagnosticSeverity.Error,
                     category: DiagnosticCategory.Initialization,
@@ -1186,7 +1186,7 @@ namespace Backend.Devices.GoDirect
 
                 if (echoedMs != requestedMs)
                 {
-                    DiagnosticEntry.AddDiagnostic(Session.Diagnostics,
+                    Session.Diagnostics.Add(
                         code: "SPECTROVIS.INIT.INTEGRATION_TIME_CHECK_FAILED",
                         severity: DiagnosticSeverity.Error,
                         category: DiagnosticCategory.Initialization,
@@ -1207,7 +1207,7 @@ namespace Backend.Devices.GoDirect
             }
             catch (Exception ex)
             {
-                DiagnosticEntry.AddDiagnostic(Session.Diagnostics,
+                Session.Diagnostics.Add(
                     code: "SPECTROVIS.INIT.INTEGRATION_TIME_CHECK_FAILED",
                     severity: DiagnosticSeverity.Error,
                     category: DiagnosticCategory.Initialization,
@@ -1239,7 +1239,7 @@ namespace Backend.Devices.GoDirect
 
                 if (!ValidateCcdSpectrum(lightSpectrum, "white-lamp light spectrum", out string? lightDetails, out bool lightWarning))
                 {
-                    DiagnosticEntry.AddDiagnostic(Session.Diagnostics,
+                    Session.Diagnostics.Add(
                         code: "SPECTROVIS.INIT.LIGHT_RESPONSE_CHECK_FAILED",
                         severity: DiagnosticSeverity.Error,
                         category: DiagnosticCategory.Initialization,
@@ -1255,7 +1255,7 @@ namespace Backend.Devices.GoDirect
 
                 if (lightWarning)
                 {
-                    DiagnosticEntry.AddDiagnostic(Session.Diagnostics,
+                    Session.Diagnostics.Add(
                         code: "SPECTROVIS.INIT.LIGHT_RESPONSE_CHECK_WARNING",
                         severity: DiagnosticSeverity.Warning,
                         category: DiagnosticCategory.Initialization,
@@ -1271,7 +1271,7 @@ namespace Backend.Devices.GoDirect
 
                 if (!MeanInRoiIsHigher(lightSpectrum, darkSpectrum, factor: 5.0))
                 {
-                    DiagnosticEntry.AddDiagnostic(Session.Diagnostics,
+                    Session.Diagnostics.Add(
                         code: "SPECTROVIS.INIT.LIGHT_RESPONSE_CHECK_FAILED",
                         severity: DiagnosticSeverity.Error,
                         category: DiagnosticCategory.Initialization,
@@ -1298,7 +1298,7 @@ namespace Backend.Devices.GoDirect
             }
             catch (Exception ex)
             {
-                DiagnosticEntry.AddDiagnostic(Session.Diagnostics,
+                Session.Diagnostics.Add(
                     code: "SPECTROVIS.INIT.LIGHT_RESPONSE_CHECK_FAILED",
                     severity: DiagnosticSeverity.Error,
                     category: DiagnosticCategory.Initialization,

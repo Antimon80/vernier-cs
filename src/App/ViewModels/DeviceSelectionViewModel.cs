@@ -5,7 +5,7 @@ using App.Resources.Strings;
 using Backend.Discovery;
 using App.Services;
 using Backend.Devices;
-using Backend.Util;
+using Backend.Diagnostics;
 
 namespace App.ViewModels;
 
@@ -160,7 +160,7 @@ public sealed partial class DeviceSelectionViewModel : ObservableObject, IDispos
     {
         Diagnostics.Clear();
 
-        foreach (DiagnosticEntry diagnostic in _deviceManager.Diagnostics)
+        foreach (DiagnosticEntry diagnostic in _deviceManager.Diagnostics.Entries)
         {
             Diagnostics.Add(new UiDiagnostics(
                 Severity: diagnostic.Severity.ToString(),

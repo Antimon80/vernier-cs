@@ -1,5 +1,5 @@
 using Backend.Measurements;
-using Backend.Util;
+using Backend.Diagnostics;
 using Microsoft.Extensions.Logging;
 
 namespace Backend.Devices.GoDirect;
@@ -21,8 +21,6 @@ public sealed class SpectrometerSession(ILogger<SpectrometerSession>? log = null
     private readonly Lock _spectrumLock = new();
 
     private Spectrum? _currentSpectrum;
-
-    private readonly List<DiagnosticEntry> _diagnostics = [];
 
     /// <summary>
     /// Current device integration time in milliseconds (as last echoed/applied by the device).
@@ -74,7 +72,7 @@ public sealed class SpectrometerSession(ILogger<SpectrometerSession>? log = null
     public bool IsWhiteLampWarmedUp => WhiteLampWarmupRemaining == TimeSpan.Zero;
 
     public ushort? ModelCode { get; internal set; }
-    public List<DiagnosticEntry> Diagnostics => _diagnostics;
+    public DiagnosticLog Diagnostics { get; } = new();
 
     /// <summary>
     /// Latest fully processed live spectrum.

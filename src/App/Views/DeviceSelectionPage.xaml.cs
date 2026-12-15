@@ -1,7 +1,7 @@
 using App.ViewModels;
 using App.Resources.Strings;
 using App.Services;
-using Backend.Util;
+using Backend.Diagnostics;
 
 namespace App.Views;
 

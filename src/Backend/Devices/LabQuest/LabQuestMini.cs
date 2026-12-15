@@ -1,5 +1,5 @@
 using Backend.Transport;
-using Backend.Util;
+using Backend.Diagnostics;
 using Microsoft.Extensions.Logging;
 
 namespace Backend.Devices.LabQuest;
@@ -18,7 +18,7 @@ public sealed class LabQuestMini(ITransport transport, ILoggerFactory? loggerFac
     private readonly ITransport _transport = transport ?? throw new ArgumentNullException(nameof(transport));
     private readonly ILogger<LabQuestMini>? _log = loggerFactory?.CreateLogger<LabQuestMini>();
 
-    
+
     public ushort Vid => DeviceCatalog.VernierVid;
     public ushort Pid => DeviceCatalog.LabQuestMiniPid;
 
@@ -40,7 +40,7 @@ public sealed class LabQuestMini(ITransport transport, ILoggerFactory? loggerFac
 
     public bool RequiresWarmupForCalibration => throw new NotImplementedException();
 
-    public IReadOnlyList<DiagnosticEntry> Diagnostics => throw new NotImplementedException();
+    public DiagnosticLog Diagnostics { get; } = new();
 
     public Task Calibrate(bool? skipWarmup = null, CancellationToken ct = default)
     {

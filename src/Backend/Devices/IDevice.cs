@@ -1,4 +1,4 @@
-using Backend.Util;
+using Backend.Diagnostics;
 
 namespace Backend.Devices;
 
@@ -14,7 +14,7 @@ public interface IDevice : IDisposable
     bool IsCalibrated { get; }
     bool RequiresWarmupForCalibration { get; }
 
-    IReadOnlyList<DiagnosticEntry> Diagnostics { get; }
+    DiagnosticLog Diagnostics { get; }
 
     Task Connect(CancellationToken ct = default);
     Task Disconnect(CancellationToken ct = default);

@@ -2,7 +2,7 @@ using Backend.Devices;
 using Backend.Devices.GoDirect;
 using Backend.Devices.LabQuest;
 using Backend.Transport;
-using Backend.Util;
+using Backend.Diagnostics;
 using HidSharp;
 using LibUsbDotNet.LibUsb;
 using Microsoft.Extensions.Logging;
@@ -22,7 +22,8 @@ namespace Backend.Discovery;
 /// Device-specific initialization and hardware diagnostics are the
 /// responsibility of the concrete device implementation.
 /// </summary>
-public sealed class DeviceManager(ILoggerFactory? loggerFactory = null) : IDisposable {
+public sealed class DeviceManager(ILoggerFactory? loggerFactory = null) : IDisposable
+{
     private readonly ILoggerFactory? _loggerFactory = loggerFactory;
     private readonly ILogger<DeviceManager>? _log = loggerFactory?.CreateLogger<DeviceManager>();
 
@@ -33,10 +34,6 @@ public sealed class DeviceManager(ILoggerFactory? loggerFactory = null) : IDispo
     /// </summary>
     private readonly SemaphoreSlim _gate = new(1, 1);
 
-    /// <summary>
-    /// Protects the diagnostic collection.
-    /// </summary>
-    private readonly Lock _diagnosticLock = new();
     private readonly Lock _deviceSnapshotLock = new();
     private readonly Lock _refreshDebounceLock = new();
     private CancellationTokenSource? _refreshDebounceCts;
@@ -49,7 +46,7 @@ public sealed class DeviceManager(ILoggerFactory? loggerFactory = null) : IDispo
     /// <summary>
     /// Manager-level diagnostics.
     /// </summary>
-    private readonly List<DiagnosticEntry> _diagnostics = [];
+    private readonly DiagnosticLog _diagnostics = new();
 
     private bool _disposed;
 
@@ -66,21 +63,18 @@ public sealed class DeviceManager(ILoggerFactory? loggerFactory = null) : IDispo
     public ISpectrometer? CurrentSpectrometer => CurrentDevice as ISpectrometer;
 
     /// <summary>
-    /// Snapshot of all manager-level diagnostics.
+    /// Manager-level diagnostics.
     /// </summary>
-    public IReadOnlyList<DiagnosticEntry> Diagnostics {
-        get {
-            lock (_diagnosticLock) {
-                return [.. _diagnostics];
-            }
-        }
-    }
+    public DiagnosticLog Diagnostics => _diagnostics;
 
     public event Action<IReadOnlyList<DeviceDescriptor>>? DevicesChanged;
 
-    public IReadOnlyList<DeviceDescriptor> Devices {
-        get {
-            lock (_deviceSnapshotLock) {
+    public IReadOnlyList<DeviceDescriptor> Devices
+    {
+        get
+        {
+            lock (_deviceSnapshotLock)
+            {
                 return [.. _devices];
             }
         }
@@ -93,19 +87,24 @@ public sealed class DeviceManager(ILoggerFactory? loggerFactory = null) : IDispo
     /// is discovered separately under PID 0x0008, although its attached sensor
     /// cannot yet be identified by this manager.
     /// </summary>
-    public IReadOnlyList<DeviceDescriptor> ListDevices() {
+    public IReadOnlyList<DeviceDescriptor> ListDevices()
+    {
         ThrowIfDisposed();
 
         _gate.Wait();
-        try {
-            DiagnosticEntry.ClearDiagnostics(_diagnostics, DiagnosticCategory.Discovery);
+        try
+        {
+            _diagnostics.Clear(DiagnosticCategory.Discovery);
             List<DeviceDescriptor> discovered = [];
 
-            foreach ((ushort pid, SpectrometerModel model) in DeviceCatalog.SpectrometerModels) {
-                try {
+            foreach ((ushort pid, SpectrometerModel model) in DeviceCatalog.SpectrometerModels)
+            {
+                try
+                {
                     IEnumerable<HidDevice> hidDevices = DeviceList.Local.GetHidDevices(DeviceCatalog.VernierVid, pid);
 
-                    foreach (HidDevice hidDevice in hidDevices) {
+                    foreach (HidDevice hidDevice in hidDevices)
+                    {
                         discovered.Add(
                             new DeviceDescriptor(
                                 Vid: DeviceCatalog.VernierVid,
@@ -117,8 +116,9 @@ public sealed class DeviceManager(ILoggerFactory? loggerFactory = null) : IDispo
                         );
                     }
                 }
-                catch (Exception ex) {
-                    DiagnosticEntry.AddDiagnostic(_diagnostics,
+                catch (Exception ex)
+                {
+                    _diagnostics.Add(
                         code: "DEVICE.DISCOVERY.SPECTROMETER_ENUMERATION_FAILED",
                         severity: DiagnosticSeverity.Warning,
                         category: DiagnosticCategory.Discovery,
@@ -139,7 +139,8 @@ public sealed class DeviceManager(ILoggerFactory? loggerFactory = null) : IDispo
             bool changed;
             IReadOnlyList<DeviceDescriptor> snapshot;
 
-            lock (_deviceSnapshotLock) {
+            lock (_deviceSnapshotLock)
+            {
                 changed = !SameDevices(_devices, discovered);
                 _devices = [.. discovered];
                 snapshot = [.. _devices];
@@ -147,23 +148,27 @@ public sealed class DeviceManager(ILoggerFactory? loggerFactory = null) : IDispo
 
             _log?.LogInformation("Device discovery completed. Found {Count} supported devices(s).", _devices.Count);
 
-            if (changed) {
+            if (changed)
+            {
                 DevicesChanged?.Invoke(snapshot);
             }
 
             return snapshot;
         }
-        finally {
+        finally
+        {
             _gate.Release();
         }
     }
 
-    public void NotifyDeviceTopologyChanged() {
+    public void NotifyDeviceTopologyChanged()
+    {
         ThrowIfDisposed();
 
         CancellationToken token;
 
-        lock (_refreshDebounceLock) {
+        lock (_refreshDebounceLock)
+        {
             _refreshDebounceCts?.Cancel();
             _refreshDebounceCts?.Dispose();
 
@@ -171,28 +176,29 @@ public sealed class DeviceManager(ILoggerFactory? loggerFactory = null) : IDispo
             token = _refreshDebounceCts.Token;
         }
 
-        _ = Task.Run(async () => {
-            try {
+        _ = Task.Run(async () =>
+        {
+            try
+            {
                 await Task.Delay(1000, token).ConfigureAwait(false);
                 ListDevices();
             }
-            catch (OperationCanceledException) {
+            catch (OperationCanceledException)
+            {
                 // Restart debounce.
             }
-            catch (Exception ex) {
-                lock (_diagnosticLock) {
-                    DiagnosticEntry.AddDiagnostic(
-                        _diagnostics,
-                        code: "DEVICE.DISCOVERY.HOTPLUG_REFRESH_FAILED",
-                        severity: DiagnosticSeverity.Error,
-                        category: DiagnosticCategory.Discovery,
-                        message: "Device list could not be refreshed after a USB device change.",
-                        technicalDetails: $"Exception={ex}",
-                        operation: nameof(NotifyDeviceTopologyChanged),
-                        source: nameof(DeviceManager),
-                        exception: ex,
-                        logger: _log);
-                }
+            catch (Exception ex)
+            {
+                _diagnostics.Add(
+                    code: "DEVICE.DISCOVERY.HOTPLUG_REFRESH_FAILED",
+                    severity: DiagnosticSeverity.Error,
+                    category: DiagnosticCategory.Discovery,
+                    message: "Device list could not be refreshed after a USB device change.",
+                    technicalDetails: $"Exception={ex}",
+                    operation: nameof(NotifyDeviceTopologyChanged),
+                    source: nameof(DeviceManager),
+                    exception: ex,
+                    logger: _log);
             }
         }, CancellationToken.None);
     }
@@ -207,18 +213,21 @@ public sealed class DeviceManager(ILoggerFactory? loggerFactory = null) : IDispo
     /// from becoming <see cref="CurrentDevice"/> if its Connect operation returns
     /// normally.
     /// </summary>
-    public async Task Connect(int deviceIndex, CancellationToken ct = default) {
+    public async Task Connect(int deviceIndex, CancellationToken ct = default)
+    {
         ThrowIfDisposed();
         ct.ThrowIfCancellationRequested();
 
         await _gate.WaitAsync(ct).ConfigureAwait(false);
-        try {
-            DiagnosticEntry.ClearDiagnostics(_diagnostics, DiagnosticCategory.Connection);
+        try
+        {
+            _diagnostics.Clear(DiagnosticCategory.Connection);
 
-            if (_devices.Count == 0) {
+            if (_devices.Count == 0)
+            {
                 const string message = "No discovered device is available. Run device discovery before connecting.";
 
-                DiagnosticEntry.AddDiagnostic(_diagnostics,
+                _diagnostics.Add(
                     code: "DEVICE.CONNECTION.NO_DISCOVERY_SNAPSHOT",
                     severity: DiagnosticSeverity.Error,
                     category: DiagnosticCategory.Connection,
@@ -230,11 +239,12 @@ public sealed class DeviceManager(ILoggerFactory? loggerFactory = null) : IDispo
                 throw new InvalidOperationException(message);
             }
 
-            if ((uint)deviceIndex >= (uint)_devices.Count) {
+            if ((uint)deviceIndex >= (uint)_devices.Count)
+            {
                 string message = _devices.Count == 0 ? "No discovered device is available."
                     : $"Device index {deviceIndex} is outside the valid range " + $"0..{_devices.Count - 1}.";
 
-                DiagnosticEntry.AddDiagnostic(_diagnostics,
+                _diagnostics.Add(
                     code: "DEVICE.CONNECTION.INVALID_DEVICE_INDEX",
                     severity: DiagnosticSeverity.Error,
                     category: DiagnosticCategory.Connection,
@@ -253,7 +263,8 @@ public sealed class DeviceManager(ILoggerFactory? loggerFactory = null) : IDispo
 
             IDevice? candidate = null;
 
-            try {
+            try
+            {
                 candidate = CreateDevice(descriptor);
                 await candidate.Connect(ct).ConfigureAwait(false);
                 CurrentDevice = candidate;
@@ -262,14 +273,16 @@ public sealed class DeviceManager(ILoggerFactory? loggerFactory = null) : IDispo
                 _log?.LogInformation("Connected to {Name} " + "(VID=0x{Vid:X4}, PID=0x{Pid:X4}).",
                     descriptor.Name, descriptor.Vid, descriptor.Pid);
             }
-            catch (OperationCanceledException) {
+            catch (OperationCanceledException)
+            {
                 await CleanupCandidate(candidate).ConfigureAwait(false);
                 throw;
             }
-            catch (Exception ex) {
+            catch (Exception ex)
+            {
                 await CleanupCandidate(candidate).ConfigureAwait(false);
 
-                DiagnosticEntry.AddDiagnostic(_diagnostics,
+                _diagnostics.Add(
                     code: "DEVICE.CONNECTION.FAILED",
                     severity: DiagnosticSeverity.Error,
                     category: DiagnosticCategory.Connection,
@@ -286,7 +299,8 @@ public sealed class DeviceManager(ILoggerFactory? loggerFactory = null) : IDispo
                 throw;
             }
         }
-        finally {
+        finally
+        {
             _gate.Release();
         }
     }
@@ -295,17 +309,20 @@ public sealed class DeviceManager(ILoggerFactory? loggerFactory = null) : IDispo
     /// Disconnects and disposes the currently connected device (if any).
     /// Thread-safe (serialized through the gate).
     /// </summary>
-    public async Task Disconnect(CancellationToken ct = default) {
+    public async Task Disconnect(CancellationToken ct = default)
+    {
         ThrowIfDisposed();
         ct.ThrowIfCancellationRequested();
 
         await _gate.WaitAsync(ct).ConfigureAwait(false);
-        try {
-            DiagnosticEntry.ClearDiagnostics(_diagnostics, DiagnosticCategory.Connection);
+        try
+        {
+            _diagnostics.Clear(DiagnosticCategory.Connection);
 
             await DisconnectCurrentDevice(createDiagnostics: true, ct).ConfigureAwait(false);
         }
-        finally {
+        finally
+        {
             _gate.Release();
         }
     }
@@ -313,12 +330,15 @@ public sealed class DeviceManager(ILoggerFactory? loggerFactory = null) : IDispo
     /// <summary>
     /// Disposes the manager by disconnecting any active device and releasing the semaphore gate.
     /// </summary>
-    public void Dispose() {
-        if (_disposed) {
+    public void Dispose()
+    {
+        if (_disposed)
+        {
             return;
         }
 
-        lock (_refreshDebounceLock) {
+        lock (_refreshDebounceLock)
+        {
             _refreshDebounceCts?.Cancel();
             _refreshDebounceCts?.Dispose();
             _refreshDebounceCts = null;
@@ -326,28 +346,35 @@ public sealed class DeviceManager(ILoggerFactory? loggerFactory = null) : IDispo
 
         _gate.Wait();
 
-        try {
+        try
+        {
             DisconnectCurrentDevice(createDiagnostics: false, CancellationToken.None)
                 .GetAwaiter().GetResult();
         }
-        catch (Exception ex) {
+        catch (Exception ex)
+        {
             _log?.LogWarning(ex, "Device Manager disposal failed.");
         }
-        finally {
+        finally
+        {
             _disposed = true;
             _gate.Release();
             _gate.Dispose();
         }
     }
 
-    private static bool SameDevices(IReadOnlyList<DeviceDescriptor> left, IReadOnlyList<DeviceDescriptor> right) {
-        if (left.Count != right.Count) {
+    private static bool SameDevices(IReadOnlyList<DeviceDescriptor> left, IReadOnlyList<DeviceDescriptor> right)
+    {
+        if (left.Count != right.Count)
+        {
             return false;
         }
 
-        for (int i = 0; i < left.Count; i++) {
+        for (int i = 0; i < left.Count; i++)
+        {
             if (left[i].Vid != right[i].Vid || left[i].Pid != right[i].Pid ||
-                left[i].DevicePath != right[i].DevicePath || left[i].TransportType != right[i].TransportType) {
+                left[i].DevicePath != right[i].DevicePath || left[i].TransportType != right[i].TransportType)
+            {
                 return false;
             }
         }
@@ -361,13 +388,16 @@ public sealed class DeviceManager(ILoggerFactory? loggerFactory = null) : IDispo
     /// New device types can be added here without changing the discovery,
     /// connection or cleanup logic.
     /// </summary>
-    private IDevice CreateDevice(DeviceDescriptor descriptor) {
-        if (descriptor.Vid != DeviceCatalog.VernierVid) {
+    private IDevice CreateDevice(DeviceDescriptor descriptor)
+    {
+        if (descriptor.Vid != DeviceCatalog.VernierVid)
+        {
             throw new NotSupportedException(
                 $"Unsupported vendor ID 0x{descriptor.Vid:X4}.");
         }
 
-        if (descriptor.TransportType == TransportType.Hid) {
+        if (descriptor.TransportType == TransportType.Hid)
+        {
             ILogger<HidTransport>? transportLogger =
                 _loggerFactory?.CreateLogger<HidTransport>();
 
@@ -379,7 +409,8 @@ public sealed class DeviceManager(ILoggerFactory? loggerFactory = null) : IDispo
 
             if (DeviceCatalog.SpectrometerModels.TryGetValue(
                     descriptor.Pid,
-                    out SpectrometerModel? model)) {
+                    out SpectrometerModel? model))
+            {
                 return new Spectrometer(
                     transport,
                     model,
@@ -393,8 +424,10 @@ public sealed class DeviceManager(ILoggerFactory? loggerFactory = null) : IDispo
                 $"VID=0x{descriptor.Vid:X4}, PID=0x{descriptor.Pid:X4}.");
         }
 
-        if (descriptor.TransportType == TransportType.UsbBulk) {
-            if (descriptor.Pid != DeviceCatalog.LabQuestMiniPid) {
+        if (descriptor.TransportType == TransportType.UsbBulk)
+        {
+            if (descriptor.Pid != DeviceCatalog.LabQuestMiniPid)
+            {
                 throw new NotSupportedException(
                     $"No USB bulk device implementation is registered for " +
                     $"VID=0x{descriptor.Vid:X4}, PID=0x{descriptor.Pid:X4}.");
@@ -402,7 +435,8 @@ public sealed class DeviceManager(ILoggerFactory? loggerFactory = null) : IDispo
 
             if (descriptor.UsbBusNumber is null ||
                 descriptor.UsbDeviceAddress is null ||
-                descriptor.UsbPortNumbers is null) {
+                descriptor.UsbPortNumbers is null)
+            {
                 throw new InvalidOperationException(
                     "The USB bulk device descriptor contains no USB location information.");
             }
@@ -435,20 +469,24 @@ public sealed class DeviceManager(ILoggerFactory? loggerFactory = null) : IDispo
     /// PID 0x0008 identifies the LabQuest interface itself, not necessarily
     /// the sensor attached to that interface.
     /// </summary>
-    private void DiscoverLabQuestInterfaces(ICollection<DeviceDescriptor> discovered) {
+    private void DiscoverLabQuestInterfaces(ICollection<DeviceDescriptor> discovered)
+    {
         UsbContext? context = null;
         List<UsbDevice> devices = [];
 
-        try {
+        try
+        {
             context = new UsbContext();
 
             devices = context.List()
                 .OfType<UsbDevice>()
                 .ToList();
 
-            foreach (UsbDevice device in devices) {
+            foreach (UsbDevice device in devices)
+            {
                 if (device.VendorId != DeviceCatalog.VernierVid ||
-                    device.ProductId != DeviceCatalog.LabQuestMiniPid) {
+                    device.ProductId != DeviceCatalog.LabQuestMiniPid)
+                {
                     continue;
                 }
 
@@ -476,9 +514,9 @@ public sealed class DeviceManager(ILoggerFactory? loggerFactory = null) : IDispo
                     string.Join(".", portNumbers));
             }
         }
-        catch (Exception ex) {
-            DiagnosticEntry.AddDiagnostic(
-                _diagnostics,
+        catch (Exception ex)
+        {
+            _diagnostics.Add(
                 code: "DEVICE.DISCOVERY.LABQUEST_ENUMERATION_FAILED",
                 severity: DiagnosticSeverity.Warning,
                 category: DiagnosticCategory.Discovery,
@@ -492,12 +530,16 @@ public sealed class DeviceManager(ILoggerFactory? loggerFactory = null) : IDispo
 
             _log?.LogWarning(ex, "LabQuest Mini enumeration failed.");
         }
-        finally {
-            foreach (UsbDevice device in devices) {
-                try {
+        finally
+        {
+            foreach (UsbDevice device in devices)
+            {
+                try
+                {
                     device.Dispose();
                 }
-                catch (Exception ex) {
+                catch (Exception ex)
+                {
                     _log?.LogWarning(ex, "Disposing a LabQuest discovery device handle failed.");
                 }
             }
@@ -509,25 +551,31 @@ public sealed class DeviceManager(ILoggerFactory? loggerFactory = null) : IDispo
     /// <summary>
     /// Disconnects and disposes the current device.
     /// </summary>
-    private async Task DisconnectCurrentDevice(bool createDiagnostics, CancellationToken ct) {
+    private async Task DisconnectCurrentDevice(bool createDiagnostics, CancellationToken ct)
+    {
         IDevice? device = CurrentDevice;
         CurrentDevice = null;
 
-        if (device is null) {
+        if (device is null)
+        {
             return;
         }
 
         OperationCanceledException? cancellation = null;
 
-        try {
+        try
+        {
             await device.Disconnect(ct).ConfigureAwait(false);
         }
-        catch (OperationCanceledException ex) {
+        catch (OperationCanceledException ex)
+        {
             cancellation = ex;
         }
-        catch (Exception ex) {
-            if (createDiagnostics) {
-                DiagnosticEntry.AddDiagnostic(_diagnostics,
+        catch (Exception ex)
+        {
+            if (createDiagnostics)
+            {
+                _diagnostics.Add(
                     code: "DEVICE.CONNECTION.DISCONNECT_FAILED",
                     severity: DiagnosticSeverity.Warning,
                     category: DiagnosticCategory.Connection,
@@ -541,12 +589,15 @@ public sealed class DeviceManager(ILoggerFactory? loggerFactory = null) : IDispo
             _log?.LogWarning(ex, "Disconnect failed for {DeviceName}.", device.DeviceName);
         }
 
-        try {
+        try
+        {
             device.Dispose();
         }
-        catch (Exception ex) {
-            if (createDiagnostics) {
-                DiagnosticEntry.AddDiagnostic(_diagnostics,
+        catch (Exception ex)
+        {
+            if (createDiagnostics)
+            {
+                _diagnostics.Add(
                     code: "DEVICE.CONNECTION.DISPOSE_FAILED",
                     severity: DiagnosticSeverity.Warning,
                     category: DiagnosticCategory.Connection,
@@ -560,7 +611,8 @@ public sealed class DeviceManager(ILoggerFactory? loggerFactory = null) : IDispo
             _log?.LogWarning(ex, "Dispose failed for {DeviceName}.", device.DeviceName);
         }
 
-        if (cancellation is not null) {
+        if (cancellation is not null)
+        {
             throw cancellation;
         }
 
@@ -569,27 +621,34 @@ public sealed class DeviceManager(ILoggerFactory? loggerFactory = null) : IDispo
     /// <summary>
     /// Cleans up a device whose connection attempt did not complete.
     /// </summary>
-    private async Task CleanupCandidate(IDevice? candidate) {
-        if (candidate is null) {
+    private async Task CleanupCandidate(IDevice? candidate)
+    {
+        if (candidate is null)
+        {
             return;
         }
 
-        try {
+        try
+        {
             await candidate.Disconnect(CancellationToken.None).ConfigureAwait(false);
         }
-        catch (Exception ex) {
+        catch (Exception ex)
+        {
             _log?.LogWarning(ex, "Disconnect failed while cleaning up an unsuccesful device connection attempt.");
         }
 
-        try {
+        try
+        {
             candidate.Dispose();
         }
-        catch (Exception ex) {
+        catch (Exception ex)
+        {
             _log?.LogWarning(ex, "Dispose failed while cleaning up an unsuccesful device connection attempt.");
         }
     }
 
-    private void ThrowIfDisposed() {
+    private void ThrowIfDisposed()
+    {
         ObjectDisposedException.ThrowIf(_disposed, this);
     }
 }

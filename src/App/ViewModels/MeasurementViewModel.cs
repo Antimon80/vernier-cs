@@ -7,7 +7,7 @@ using App.Util;
 using App.Services;
 using Backend.Devices;
 using Backend.Discovery;
-using Backend.Util;
+using Backend.Diagnostics;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Maui.Storage;
@@ -194,11 +194,11 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
     {
         Diagnostics.Clear();
 
-        UiDiagnostics.AddDiagnostics(Diagnostics, _deviceManager.Diagnostics);
+        UiDiagnostics.AddDiagnostics(Diagnostics, _deviceManager.Diagnostics.Entries);
 
         if (CurrentDevice is not null)
         {
-            UiDiagnostics.AddDiagnostics(Diagnostics, CurrentDevice.Diagnostics);
+            UiDiagnostics.AddDiagnostics(Diagnostics, CurrentDevice.Diagnostics.Entries);
         }
 
         UiDiagnostics.AddDiagnostics(Diagnostics, _diagnostics.Entries);
