@@ -14,6 +14,7 @@ public sealed partial class DeviceSelectionViewModel : ObservableObject, IDispos
     private readonly DeviceManager _deviceManager;
     private bool _disposed;
     private readonly LocalizationService _localization;
+    private readonly DeviceConnection _deviceConnection;
 
     [ObservableProperty]
     public partial bool IsBusy { get; set; }
@@ -27,9 +28,10 @@ public sealed partial class DeviceSelectionViewModel : ObservableObject, IDispos
 
     public bool HasDiagnostics => Diagnostics.Count > 0;
 
-    public DeviceSelectionViewModel(DeviceManager deviceManager, LocalizationService localization)
+    public DeviceSelectionViewModel(DeviceManager deviceManager, DeviceConnection deviceConnection, LocalizationService localization)
     {
         _deviceManager = deviceManager;
+        _deviceConnection = deviceConnection;
         _localization = localization;
 
         _deviceManager.DevicesChanged += OnDevicesChanged;
@@ -89,34 +91,18 @@ public sealed partial class DeviceSelectionViewModel : ObservableObject, IDispos
             IsBusy = true;
             StatusText = AppResources.DeviceSelection_Connecting;
 
-            await _deviceManager.Connect(deviceIndex);
-            IDevice? device = _deviceManager.CurrentDevice;
-
-            if (device is null)
-            {
-                RefreshDiagnostics();
-                StatusText = AppResources.DeviceSelection_ConnectionFailed;
-                return;
-            }
-
-            await device.Initialize();
-
-            if (!device.IsInitialized)
-            {
-                RefreshDiagnostics();
-                StatusText = Diagnostics.Count > 0
-                    ? Diagnostics[^1].Message
-                    : string.Format(AppResources.DeviceSelection_InitializationFailed, _deviceManager.CurrentDevice?.DeviceName);
-                return;
-            }
-
-            device.StartMeasurement();
+            DeviceConnectResult result = await _deviceConnection.Connect(deviceIndex);
 
             RefreshDiagnostics();
 
-            StatusText = _deviceManager.CurrentDevice is null
-                ? AppResources.DeviceSelection_Connected
-                : string.Format(AppResources.DeviceSelection_ConnectedToDevice, _deviceManager.CurrentDevice.DeviceName);
+            if (result != DeviceConnectResult.Ready)
+            {
+                StatusText = Diagnostics.Count > 0 ? Diagnostics[^1].Message
+                    : string.Format(AppResources.DeviceSelection_InitializationFailed, _deviceConnection.CurrentDevice?.DeviceName);
+                return;
+            }
+
+            StatusText = string.Format(AppResources.DeviceSelection_ConnectedToDevice, _deviceConnection.CurrentDevice?.DeviceName);
         }
         catch (Exception ex)
         {

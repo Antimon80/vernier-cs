@@ -19,35 +19,26 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
     private const string StartIcon = "start.png";
     private const string StopIcon = "stop.png";
     private readonly DeviceManager _deviceManager;
+    private readonly DeviceConnection _deviceConnection;
     private readonly IFileSaver _fileSaver;
     private readonly IFilePicker _filePicker;
     private readonly DiagnosticsService _diagnostics;
     private bool _disposed;
 
-    public MeasurementViewModel(DeviceManager deviceManager, IFileSaver fileSaver, IFilePicker filePicker, DiagnosticsService diagnostics)
+    public MeasurementViewModel(DeviceManager deviceManager, DeviceConnection deviceConnection, IFileSaver fileSaver, IFilePicker filePicker, DiagnosticsService diagnostics)
     {
         _deviceManager = deviceManager ?? throw new ArgumentNullException(nameof(deviceManager));
+        _deviceConnection = deviceConnection ?? throw new ArgumentNullException(nameof(deviceConnection));
         _fileSaver = fileSaver ?? throw new ArgumentNullException(nameof(fileSaver));
         _filePicker = filePicker ?? throw new ArgumentNullException(nameof(filePicker));
         _diagnostics = diagnostics ?? throw new ArgumentNullException(nameof(diagnostics));
-
-        CurrentDevice = _deviceManager.CurrentDevice;
 
         Table = new(Data);
         Chart = new(Data);
         Chart.PropertyChanged += OnChartPropertyChanged;
 
-        DeviceViewModel = DeviceViewModelFactory.Create(_deviceManager, Chart, Data);
-
-        if (DeviceViewModel is not null)
-        {
-            DeviceViewModel.AutoStopRequested += OnAutoStopRequested;
-        }
-
-        DeviceNotice = CurrentDevice is null ? AppResources.Device_NoDevice : string.Format(AppResources.Device_DeviceNotSupported, CurrentDevice.DeviceName);
-
-
-        RefreshDeviceState();
+        _deviceConnection.CurrentDeviceChanged += AttachCurrentDevice;
+        AttachCurrentDevice();
     }
 
     /// <summary>
@@ -158,6 +149,34 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
         CalibrateCommand.NotifyCanExecuteChanged();
     }
 
+    /// <summary>
+    /// Takes over the device that is currently connected (or none): creates its view model through
+    /// the factory and releases the previous one. Data, chart and table are not affected.
+    /// </summary>
+    private void AttachCurrentDevice()
+    {
+        if (IsMeasurementRunning)
+        {
+            StopMeasurement();
+        }
+
+        IDeviceMeasurementViewModel? previous = DeviceViewModel;
+
+        previous?.AutoStopRequested -= OnAutoStopRequested;
+
+        CurrentDevice = _deviceManager.CurrentDevice;
+        DeviceViewModel = DeviceViewModelFactory.Create(_deviceManager, Chart, Data);
+
+        DeviceViewModel?.AutoStopRequested += OnAutoStopRequested;
+
+        DeviceNotice = CurrentDevice is null ? AppResources.Device_NoDevice
+            : string.Format(AppResources.Device_DeviceNotSupported, CurrentDevice.DeviceName);
+
+        RefreshDeviceState();
+
+        (previous as IDisposable)?.Dispose();
+    }
+
     partial void OnDeviceViewModelChanged(IDeviceMeasurementViewModel? value)
     {
         ToggleMeasurementCommand.NotifyCanExecuteChanged();
@@ -165,6 +184,7 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
         OpenOperatingModeCommand.NotifyCanExecuteChanged();
         OpenAcquisitionModeCommand.NotifyCanExecuteChanged();
         KeepDataPointCommand.NotifyCanExecuteChanged();
+        ConnectDeviceCommand.NotifyCanExecuteChanged();
     }
 
     /// <summary>
@@ -198,17 +218,12 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
 
         _disposed = true;
 
-        if (DeviceViewModel is not null)
-        {
-            DeviceViewModel.AutoStopRequested -= OnAutoStopRequested;
-        }
-
+        _deviceConnection.CurrentDeviceChanged -= AttachCurrentDevice;
         Chart.PropertyChanged -= OnChartPropertyChanged;
 
-        if (DeviceViewModel is IDisposable disposable)
-        {
-            disposable.Dispose();
-        }
+        DeviceViewModel?.AutoStopRequested -= OnAutoStopRequested;
+
+        (DeviceViewModel as IDisposable)?.Dispose();
     }
 
     /// <summary>
@@ -257,6 +272,44 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
         }
 
         CurrentFilePath = wasEmpty ? picked.FullPath : null;
+    }
+
+    /// <summary>
+    /// Connects a device while the page is open, if exactly one supported device is attached.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanConnectDevice))]
+    private async Task ConnectDevice(CancellationToken ct)
+    {
+        DeviceConnectResult result;
+
+        try
+        {
+            result = await _deviceConnection.ConnectSingle(ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            await UserMessages.ShowErrorAsync(AppResources.DeviceSelection_ConnectionFailed, ex,
+                "APP.DEVICE.CONNECT_FAILED", DiagnosticCategory.Connection);
+            return;
+        }
+
+        string? message = result switch
+        {
+            DeviceConnectResult.NoDeviceFound => AppResources.DeviceSelection_NoDevicesFound,
+            DeviceConnectResult.SeveralDevicesFound => AppResources.DeviceSelection_SeveralDevicesFound,
+            DeviceConnectResult.InitializationFailed => string.Format(AppResources.DeviceSelection_InitializationFailed, CurrentDevice?.DeviceName),
+            _ => null
+        };
+
+        if (message is not null)
+        {
+            await UserMessages.ShowMessageAsync(AppResources.DeviceSelection_ConnectDevice, message);
+        }
+    }
+
+    private bool CanConnectDevice()
+    {
+        return !HasDevice;
     }
 
     /// <summary>

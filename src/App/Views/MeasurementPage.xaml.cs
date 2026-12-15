@@ -2,13 +2,15 @@ using App.ViewModels;
 using App.Models;
 using App.Resources.Strings;
 using Microsoft.Maui.Controls;
+using System.ComponentModel;
+using System.Security.Cryptography;
 
 namespace App.Views;
 
 public partial class MeasurementPage : ContentPage
 {
     private readonly MeasurementViewModel _viewModel;
-    private readonly IDeviceUiProvider? _uiProvider;
+    private IDeviceUiProvider? _uiProvider;
 
     public MeasurementPage(MeasurementViewModel viewModel)
     {
@@ -21,11 +23,10 @@ public partial class MeasurementPage : ContentPage
         _viewModel.KeepLastSeriesDialogRequested += ShowKeepLastSeriesDialog;
         _viewModel.DeleteOldestSeriesDialogRequested += ShowDeleteOldestSeriesDialog;
         _viewModel.DataManagerDialogRequested += ShowDataManagerDialog;
-
-        _uiProvider = _viewModel.DeviceViewModel is null ? null : DeviceUiProviderFactory.Create(_viewModel.DeviceViewModel);
+        _viewModel.PropertyChanged += OnViewModelPropertyChanged;
 
         RegisterDeviceDialogs();
-        LoadDeviceContent();
+        RebuildDevicePart();
     }
 
     /// <summary>
@@ -39,11 +40,24 @@ public partial class MeasurementPage : ContentPage
         _viewModel.KeepDataPointDialogRequested += ct => _uiProvider?.ShowKeepDataPointDialog(Navigation, ct) ?? Task.CompletedTask;
     }
 
-    /// <summary>
-    /// Shows the device's status bar, or a notice when there is no usable device.
-    /// </summary>
-    private void LoadDeviceContent()
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(MeasurementViewModel.DeviceViewModel))
+        {
+            RebuildDevicePart();
+        }
+    }
+
+    /// <summary>
+    /// Builds the device-specific part of the page for the current device view model: its UI provider
+    /// (status bar and dialogs), or a notice with a "connect device" button when there is none.
+    /// </summary>
+    private void RebuildDevicePart()
+    {
+        IDeviceMeasurementViewModel? deviceViewModel = _viewModel.DeviceViewModel;
+
+        _uiProvider = deviceViewModel is null ? null : DeviceUiProviderFactory.Create(deviceViewModel);
+
         if (_uiProvider is not null)
         {
             DeviceContentHost.Content = _uiProvider.CreateMeasurementView();
@@ -53,10 +67,24 @@ public partial class MeasurementPage : ContentPage
         Label notice = new()
         {
             FontSize = 18,
-            TextColor = Colors.Grey,
-            Padding = new Thickness(8, 4)
+            TextColor = Colors.Gray,
+            VerticalOptions = LayoutOptions.Center
         };
         notice.SetBinding(Label.TextProperty, nameof(MeasurementViewModel.DeviceNotice));
+
+        Button connect = new()
+        {
+            Text = AppResources.DeviceSelection_ConnectDevice,
+            VerticalOptions = LayoutOptions.Center
+        };
+        connect.SetBinding(Button.CommandProperty, nameof(MeasurementViewModel.ConnectDeviceCommand));
+
+        DeviceContentHost.Content = new HorizontalStackLayout
+        {
+            Spacing = 16,
+            Padding = new Thickness(8, 4),
+            Children = { notice, connect }
+        };
     }
 
     /// <summary>

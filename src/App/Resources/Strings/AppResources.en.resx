@@ -132,10 +132,6 @@
     <value>Searching for connected devices ...</value>
     <comment/>
   </data>
-  <data name="DeviceSelection_NoDeviceFound" xml:space="preserve">
-    <value>No supported devices found.</value>
-    <comment/>
-  </data>
   <data name="DeviceSelection_DeviceFoundSingular" xml:space="preserve">
     <value>1 supported device found.</value>
     <comment/>
@@ -187,6 +183,48 @@
   <data name="DeviceSelection_ContinueWithoutDevice" xml:space="preserve">
     <value>Continue without device</value>
     <comment/>
+  </data>
+  <data name="DeviceSelection_ConnectDevice" xml:space="preserve">
+    <value>Connect device</value>
+    <comment/>
+  </data>
+  <data name="DeviceSelection_NoDeviceFound" xml:space="preserve">
+    <value>No supported device was found. Please connect the device via USB and try again.</value>
+    <comment/>
+  </data>
+  <data name="DeviceSelection_SeveralDevicesFound" xml:space="preserve">
+    <value>Several supported devices are connected. Please connect only one device.</value>
+    <comment/>
+  </data>
+
+  <!-- Status -->
+  <data name="Spectrometer_NotCalibrated" xml:space="preserve">
+    <value>The spectrometer is not calibrated yet.</value>
+    <comment/>
+  </data>
+  <data name="Device_IsInitialized" xml:space="preserve">
+    <value>Initialization:</value>
+    <comment/>
+  </data>
+  <data name="Spectrometer_IsCalibrated" xml:space="preserve">
+    <value>Calibration:</value>
+    <comment/>
+  </data>
+  <data name="Spectrometer_WhiteLamp" xml:space="preserve">
+    <value>White light lamp:</value>
+    <comment/>
+  </data>
+  <data name="Spectrometer_CurrentOperatingMode" xml:space="preserve">
+    <value>Operating mode:</value>
+    <comment/>
+  </data>
+  <data name="Device_NoDevice" xml:space="preserve">
+    <value>No device connected. Measurement files can be opened and analysed.</value>
+    <comment/>
+  </data>
+  <data name="Device_DeviceNotSupported" xml:space="preserve">
+    <value>The device "{0}" is not supported by the measurement view yet.</value>
+    <comment>{0} = device name</comment>
   </data>
 
   <!-- Common Dialogs -->
@@ -298,36 +336,6 @@
   <data name="File_CannotSave" xml:space="preserve">
     <value>The file "{0}" could not be saved. It may be read-only or open in another program.</value>
     <comment>{0} = file name</comment>
-  </data>
-
-  <!-- Status -->
-  <data name="Spectrometer_NotCalibrated" xml:space="preserve">
-    <value>The spectrometer is not calibrated yet.</value>
-    <comment/>
-  </data>
-  <data name="Device_IsInitialized" xml:space="preserve">
-    <value>Initialization:</value>
-    <comment/>
-  </data>
-  <data name="Spectrometer_IsCalibrated" xml:space="preserve">
-    <value>Calibration:</value>
-    <comment/>
-  </data>
-  <data name="Spectrometer_WhiteLamp" xml:space="preserve">
-    <value>White light lamp:</value>
-    <comment/>
-  </data>
-  <data name="Spectrometer_CurrentOperatingMode" xml:space="preserve">
-    <value>Operating mode:</value>
-    <comment/>
-  </data>
-  <data name="Device_NoDevice" xml:space="preserve">
-    <value>No device connected. Measurement files can be opened and analysed.</value>
-    <comment/>
-  </data>
-  <data name="Device_DeviceNotSupported" xml:space="preserve">
-    <value>The device "{0}" is not supported by the measurement view yet.</value>
-    <comment>{0} = device name</comment>
   </data>
 
   <!-- Tooltips -->

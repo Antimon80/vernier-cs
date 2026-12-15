@@ -91,6 +91,8 @@ namespace App
             builder.Services.AddSingleton(logFile);
             builder.Services.AddSingleton<DiagnosticsService>();
 
+            builder.Services.AddSingleton<DeviceConnection>();
+
             MauiApp app = builder.Build();
 
             UnhandledExceptionHandler.Install(logFile);

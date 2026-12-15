@@ -198,54 +198,6 @@ public sealed class DeviceManager(ILoggerFactory? loggerFactory = null) : IDispo
     }
 
     /// <summary>
-    /// Convenience helper: if exactly one supported device is connected, connect to it.
-    /// Throws if zero or more than one device is found.
-    /// </summary>
-    public async Task ConnectSingle(CancellationToken ct = default) {
-        ThrowIfDisposed();
-        ct.ThrowIfCancellationRequested();
-
-        IReadOnlyList<DeviceDescriptor> devices = ListDevices();
-
-        const string message = "No supported Vernier device was found";
-
-        if (devices.Count == 0) {
-            DiagnosticEntry.AddDiagnostic(_diagnostics,
-                code: "DEVICE.CONNECTION.NO_DEVICE_FOUND",
-                severity: DiagnosticSeverity.Error,
-                category: DiagnosticCategory.Connection,
-                message: message,
-                operation: nameof(ConnectSingle),
-                source: nameof(DeviceManager)
-            );
-
-            throw new InvalidOperationException(message);
-        }
-
-        if (devices.Count > 1) {
-            string message2 = $"Multiple supported Vernier devices were found " +
-                $"({devices.Count}). Select one explicitily.";
-            string details = string.Join(Environment.NewLine, devices.Select((device, index) =>
-                $"[{index}] {device.Name}; " + $"VID=0x{device.Vid:X4}; " +
-                $"PID=0x{device.Pid:X4}; " + $"Path={device.DevicePath}"));
-
-            DiagnosticEntry.AddDiagnostic(_diagnostics,
-                code: "DEVICE.CONNECTION.MULTIPLE_DEVICES_FOUND",
-                severity: DiagnosticSeverity.Error,
-                category: DiagnosticCategory.Connection,
-                message: message2,
-                technicalDetails: details,
-                operation: nameof(ConnectSingle),
-                source: nameof(DeviceManager)
-            );
-
-            throw new InvalidOperationException(message2);
-        }
-
-        await Connect(0, ct).ConfigureAwait(false);
-    }
-
-    /// <summary>
     /// Connects the device at the specified index in the current discovery list.
     ///
     /// Any previously connected device is disconnected and disposed first.

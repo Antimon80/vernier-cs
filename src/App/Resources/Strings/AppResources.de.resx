@@ -132,11 +132,7 @@
     <value>Suche angeschlossene Geräte ...</value>
     <comment/>
   </data>
-  <data name="DeviceSelection_NoDeviceFound" xml:space="preserve">
-    <value>Keine unterstützten Geräte gefunden.</value>
-    <comment/>
-  </data>
-  <data name="DeviceSelection_DeviceFoundSingular" xml:space="preserve">
+    <data name="DeviceSelection_DeviceFoundSingular" xml:space="preserve">
     <value>1 unterstütztes Gerät gefunden.</value>
     <comment/>
   </data>
@@ -188,6 +184,49 @@
     <value>Ohne Gerät fortfahren</value>
     <comment/>
   </data>
+  <data name="DeviceSelection_ConnectDevice" xml:space="preserve">
+    <value>Gerät verbinden</value>
+    <comment/>
+  </data>
+  <data name="DeviceSelection_NoDeviceFound" xml:space="preserve">
+    <value>Es wurde kein unterstütztes Gerät gefunden. Bitte das Gerät per USB anschliessen und erneut versuchen.</value>
+    <comment/>
+  </data>
+  <data name="DeviceSelection_SeveralDevicesFound" xml:space="preserve">
+    <value>Es sind mehrere unterstützte Geräte angeschlossen. Bitte nur ein Gerät anschliessen.</value>
+    <comment/>
+  </data>
+
+  <!-- Status -->
+  <data name="Spectrometer_NotCalibrated" xml:space="preserve">
+    <value>Das Spektrometer ist noch nicht kalibriert.</value>
+    <comment/>
+  </data>
+  <data name="Device_IsInitialized" xml:space="preserve">
+    <value>Initialisierung:</value>
+    <comment/>
+  </data>
+  <data name="Spectrometer_IsCalibrated" xml:space="preserve">
+    <value>Kalibrierung:</value>
+    <comment/>
+  </data>
+  <data name="Spectrometer_WhiteLamp" xml:space="preserve">
+    <value>Weisslichtquelle:</value>
+    <comment/>
+  </data>
+  <data name="Spectrometer_CurrentOperatingMode" xml:space="preserve">
+    <value>Betriebsmodus:</value>
+    <comment/>
+  </data>
+  <data name="Device_NoDevice" xml:space="preserve">
+    <value>Kein Gerät verbunden. Messdateien können geöffnet und ausgewertet werden.</value>
+    <comment/>
+  </data>
+  <data name="Device_DeviceNotSupported" xml:space="preserve">
+    <value>Das Gerät „{0}“ wird von der Messoberfläche noch nicht unterstützt.</value>
+    <comment>{0} = device name</comment>
+  </data>
+
 
   <!-- Common Dialogs -->
   <data name="Dialog_Ok" xml:space="preserve">
@@ -298,36 +337,6 @@
   <data name="File_CannotSave" xml:space="preserve">
     <value>Die Datei „{0}“ konnte nicht gespeichert werden. Möglicherweise ist sie schreibgeschützt oder in einem anderen Programm geöffnet.</value>
     <comment>{0} = file name</comment>
-  </data>
-
-  <!-- Status -->
-  <data name="Spectrometer_NotCalibrated" xml:space="preserve">
-    <value>Das Spektrometer ist noch nicht kalibriert.</value>
-    <comment/>
-  </data>
-  <data name="Device_IsInitialized" xml:space="preserve">
-    <value>Initialisierung:</value>
-    <comment/>
-  </data>
-  <data name="Spectrometer_IsCalibrated" xml:space="preserve">
-    <value>Kalibrierung:</value>
-    <comment/>
-  </data>
-  <data name="Spectrometer_WhiteLamp" xml:space="preserve">
-    <value>Weisslichtquelle:</value>
-    <comment/>
-  </data>
-  <data name="Spectrometer_CurrentOperatingMode" xml:space="preserve">
-    <value>Betriebsmodus:</value>
-    <comment/>
-  </data>
-  <data name="Device_NoDevice" xml:space="preserve">
-    <value>Kein Gerät verbunden. Messdateien können geöffnet und ausgewertet werden.</value>
-    <comment/>
-  </data>
-  <data name="Device_DeviceNotSupported" xml:space="preserve">
-    <value>Das Gerät „{0}“ wird von der Messoberfläche noch nicht unterstützt.</value>
-    <comment>{0} = device name</comment>
   </data>
 
   <!-- Tooltips -->
