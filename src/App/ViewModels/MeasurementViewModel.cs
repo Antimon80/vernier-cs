@@ -114,6 +114,11 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
     public MeasurementDataSet Data { get; } = new();
 
     public ObservableCollection<UiDiagnostics> Diagnostics { get; } = [];
+
+    /// <summary>
+    /// Gets the diagnostics service, e.g. to show whether there are unseen problems.
+    /// </summary>
+    public DiagnosticsService DiagnosticsService => _diagnostics;
     public bool HasDiagnostics => Diagnostics.Count > 0;
 
     public event Func<CancellationToken, Task>? DiagnosticsRequested;
@@ -800,6 +805,7 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
     private async Task OpenDiagnostics(CancellationToken ct)
     {
         RefreshDiagnostics();
+        _diagnostics.MarkSeen();
 
         if (DiagnosticsRequested is null)
         {

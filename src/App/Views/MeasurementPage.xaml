@@ -87,11 +87,22 @@
                                BackgroundColor="Transparent"
                                Command="{Binding OpenAnalysisCommand}"
                                ToolTipProperties.Text="{x:Static strings:AppResources.App_DataAnalysis}"/>
-                  <ImageButton Grid.Column="20"
-                               Source="diagnostics.png"
-                               BackgroundColor="Transparent"
-                               Command="{Binding OpenDiagnosticsCommand}"
-                               ToolTipProperties.Text="{x:Static strings:AppResources.Device_Diagnostics}"/>
+                  <Grid Grid.Column="20">
+                        <ImageButton Source="diagnostics.png"
+                                     BackgroundColor="Transparent"
+                                     Command="{Binding OpenDiagnosticsCommand}"
+                                     ToolTipProperties.Text="{x:Static strings:AppResources.Device_Diagnostics}"/>
+                        <!-- Red dot: new warnings or errors since the diagnostics were last opened -->
+                        <Ellipse WidthRequest="12"
+                                 HeightRequest="12"
+                                 Fill="#C62828"
+                                 Stroke="White"
+                                 StrokeThickness="1.5"
+                                 HorizontalOptions="End"
+                                 VerticalOptions="Start"
+                                 InputTransparent="True"
+                                 IsVisible="{Binding DiagnosticsService.HasUnseenProblems}"/>
+                  </Grid>
                   <ImageButton Grid.Column="21"
                                Source="settings.png"
                                BackgroundColor="Transparent"
