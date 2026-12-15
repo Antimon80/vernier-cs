@@ -14,6 +14,16 @@ using CommunityToolkit.Maui.Storage;
 
 namespace App.ViewModels;
 
+/// <summary>
+/// What the banner currently reports, so that the right event can remove it again.
+/// </summary>
+public enum BannerSource
+{
+    None,
+    Connection,
+    Measurement
+}
+
 public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
 {
     private const string StartIcon = "start.png";
@@ -23,6 +33,18 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
     private readonly IFileSaver _fileSaver;
     private readonly IFilePicker _filePicker;
     private readonly DiagnosticsService _diagnostics;
+
+    private BannerSource _bannerSource;
+
+    /// <summary>
+    /// Name of a device that was lost and not reconnected yet; used for the "reconnected" notice.
+    /// </summary>
+    private string? _lostDeviceName;
+
+    /// <summary>
+    /// Device whose diagnostics are watched for stream outages.
+    /// </summary>
+    private IDevice? _observedDevice;
     private bool _disposed;
 
     public MeasurementViewModel(DeviceManager deviceManager, DeviceConnection deviceConnection, IFileSaver fileSaver, IFilePicker filePicker, DiagnosticsService diagnostics)
@@ -38,6 +60,11 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
         Chart.PropertyChanged += OnChartPropertyChanged;
 
         _deviceConnection.CurrentDeviceChanged += AttachCurrentDevice;
+        _deviceConnection.DeviceLost += OnDeviceLost;
+        _deviceConnection.AutoConnectStarted += OnAutoConnectStarted;
+        _deviceConnection.AutoConnectFinished += OnAutoConnectFinished;
+        _deviceConnection.AutoConnect = true;
+
         AttachCurrentDevice();
     }
 
@@ -61,6 +88,21 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
     /// </summary>
     [ObservableProperty]
     public partial string DeviceNotice { get; private set; } = string.Empty;
+
+    /// <summary>
+    /// Gets the text of the banner above the chart, or <see langword="null"/> if it is hidden.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasBanner))]
+    public partial string? BannerText { get; private set; }
+
+    /// <summary>
+    /// Gets whether the banner reports a problem (red) or only a notice (blue).
+    /// </summary>
+    [ObservableProperty]
+    public partial bool BannerIsError { get; private set; }
+
+    public bool HasBanner => BannerText is not null;
 
     /// <summary>
     /// Measurement data shared between the generic measurement page and the device-specific view model.
@@ -165,6 +207,24 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
         previous?.AutoStopRequested -= OnAutoStopRequested;
 
         CurrentDevice = _deviceManager.CurrentDevice;
+
+        if (_observedDevice is not null)
+        {
+            _observedDevice.Diagnostics.DiagnosticAdded -= OnDeviceDiagnosticAdded;
+        }
+
+        _observedDevice = CurrentDevice;
+
+        if (_observedDevice is not null)
+        {
+            _observedDevice.Diagnostics.DiagnosticAdded += OnDeviceDiagnosticAdded;
+        }
+
+        if (_bannerSource == BannerSource.Measurement)
+        {
+            HideBanner();
+        }
+
         DeviceViewModel = DeviceViewModelFactory.Create(_deviceManager, Chart, Data);
 
         DeviceViewModel?.AutoStopRequested += OnAutoStopRequested;
@@ -219,6 +279,16 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
         _disposed = true;
 
         _deviceConnection.CurrentDeviceChanged -= AttachCurrentDevice;
+        _deviceConnection.AutoConnect = false;
+        _deviceConnection.DeviceLost -= OnDeviceLost;
+        _deviceConnection.AutoConnectStarted -= OnAutoConnectStarted;
+        _deviceConnection.AutoConnectFinished -= OnAutoConnectFinished;
+
+        if (_observedDevice is not null)
+        {
+            _observedDevice.Diagnostics.DiagnosticAdded -= OnDeviceDiagnosticAdded;
+        }
+
         Chart.PropertyChanged -= OnChartPropertyChanged;
 
         DeviceViewModel?.AutoStopRequested -= OnAutoStopRequested;
@@ -309,7 +379,7 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
 
     private bool CanConnectDevice()
     {
-        return !HasDevice;
+        return !HasDevice && !_deviceConnection.IsConnecting;
     }
 
     /// <summary>
@@ -830,5 +900,93 @@ public sealed partial class MeasurementViewModel : ObservableObject, IDisposable
         AutoscaleYAxisCommand.NotifyCanExecuteChanged();
         AutoscaleFullCommand.NotifyCanExecuteChanged();
         ShowCrosshairsCommand.NotifyCanExecuteChanged();
+    }
+
+    private void OnDeviceLost(string deviceName)
+    {
+        _lostDeviceName = deviceName;
+
+        ShowBanner(string.Format(AppResources.Banner_DeviceLost, deviceName), isError: true, BannerSource.Connection);
+
+    }
+
+    private void OnAutoConnectStarted(string deviceName)
+    {
+        ShowBanner(string.Format(AppResources.Banner_Connecting, deviceName), isError: false, BannerSource.Connection);
+        ConnectDeviceCommand.NotifyCanExecuteChanged();
+    }
+
+    private void OnAutoConnectFinished(DeviceConnectResult result, Exception? error)
+    {
+        ConnectDeviceCommand.NotifyCanExecuteChanged();
+
+        string deviceName = CurrentDevice?.DeviceName ?? _lostDeviceName ?? string.Empty;
+
+        if (result == DeviceConnectResult.Ready)
+        {
+            if (_lostDeviceName is not null && HasDevice)
+            {
+                ShowBanner(string.Format(AppResources.Banner_Reconnected, deviceName), isError: false, BannerSource.Connection);
+            }
+            else
+            {
+                HideBanner();
+            }
+
+            _lostDeviceName = null;
+            return;
+        }
+
+        if (error is not null)
+        {
+            _diagnostics.ReportException("APP.DEVICE.AUTO_CONNECT_FAILED", DiagnosticCategory.Connection,
+                $"The device '{deviceName}' could not be connected automatically.", error);
+        }
+
+        ShowBanner(string.Format(AppResources.Banner_ConnectFailed, deviceName), isError: true, BannerSource.Connection);
+    }
+
+    /// <summary>
+    /// Shows or removes the "no data" banner. Called on any thread by the device's diagnostics.
+    /// By convention, a device reports a stream outage as an error in the measurement category,
+    /// and its end as an entry whose code ends with ".RECOVERED".
+    /// </summary>
+    private void OnDeviceDiagnosticAdded(DiagnosticEntry entry)
+    {
+        if (entry.Category != DiagnosticCategory.Measurement)
+        {
+            return;
+        }
+
+        MainThread.BeginInvokeOnMainThread(() =>
+        {
+            if (entry.Severity >= DiagnosticSeverity.Error)
+            {
+                ShowBanner(string.Format(AppResources.Banner_NoData, CurrentDevice?.DeviceName), isError: true, BannerSource.Measurement);
+            }
+            else if (entry.Code.EndsWith(".RECOVERED", StringComparison.Ordinal) && _bannerSource == BannerSource.Measurement)
+            {
+                HideBanner();
+            }
+        });
+    }
+
+    private void ShowBanner(string text, bool isError, BannerSource source)
+    {
+        BannerIsError = isError;
+        BannerText = text;
+        _bannerSource = source;
+    }
+
+    private void HideBanner()
+    {
+        BannerText = null;
+        _bannerSource = BannerSource.None;
+    }
+
+    [RelayCommand]
+    private void DismissBanner()
+    {
+        HideBanner();
     }
 }

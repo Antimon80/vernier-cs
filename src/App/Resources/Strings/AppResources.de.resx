@@ -132,7 +132,7 @@
     <value>Suche angeschlossene Geräte ...</value>
     <comment/>
   </data>
-    <data name="DeviceSelection_DeviceFoundSingular" xml:space="preserve">
+  <data name="DeviceSelection_DeviceFoundSingular" xml:space="preserve">
     <value>1 unterstütztes Gerät gefunden.</value>
     <comment/>
   </data>
@@ -464,6 +464,32 @@
   </data>
   <data name="Device_NoDataYet" xml:space="preserve">
     <value>Noch keine Daten</value>
+    <comment/>
+  </data>
+
+  <!-- Banner above the chart -->
+  <data name="Banner_DeviceLost" xml:space="preserve">
+    <value>Die Verbindung zu „{0}“ wurde unterbrochen. Bisherige Messungen bleiben erhalten. Sobald das Gerät wieder angeschlossen ist, wird es automatisch verbunden.</value>
+    <comment>{0} = device name</comment>
+  </data>
+  <data name="Banner_Connecting" xml:space="preserve">
+    <value>„{0}“ wird verbunden …</value>
+    <comment>{0} = device name</comment>
+  </data>
+  <data name="Banner_Reconnected" xml:space="preserve">
+    <value>„{0}“ ist wieder verbunden. Betriebsmodus und Kalibrierung bitte neu einstellen.</value>
+    <comment>{0} = device name</comment>
+  </data>
+  <data name="Banner_ConnectFailed" xml:space="preserve">
+    <value>„{0}“ konnte nicht verbunden werden. Mit „Gerät verbinden“ lässt es sich erneut versuchen.</value>
+    <comment>{0} = device name</comment>
+  </data>
+  <data name="Banner_NoData" xml:space="preserve">
+    <value>„{0}“ liefert keine Messdaten mehr. Bitte die USB-Verbindung prüfen.</value>
+    <comment>{0} = device name</comment>
+  </data>
+  <data name="Banner_Details" xml:space="preserve">
+    <value>Details</value>
     <comment/>
   </data>
 

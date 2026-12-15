@@ -112,6 +112,14 @@ public static class AppResources
     public static string Spectrometer_Absorbance => GetString(nameof(Spectrometer_Absorbance));
     public static string Device_NoDataYet => GetString(nameof(Device_NoDataYet));
 
+    // banner above the chart
+    public static string Banner_DeviceLost => GetString(nameof(Banner_DeviceLost));
+    public static string Banner_Connecting => GetString(nameof(Banner_Connecting));
+    public static string Banner_Reconnected => GetString(nameof(Banner_Reconnected));
+    public static string Banner_ConnectFailed => GetString(nameof(Banner_ConnectFailed));
+    public static string Banner_NoData => GetString(nameof(Banner_NoData));
+    public static string Banner_Details => GetString(nameof(Banner_Details));
+
     // common device settings
     public static string Device_DeviceType => GetString(nameof(Device_DeviceType));
     public static string Device_MeasurementRange => GetString(nameof(Device_MeasurementRange));

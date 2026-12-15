@@ -114,10 +114,45 @@
                   ColumnSpacing="0">
                   <!-- Generic chart, with the device-specific content below it -->
                   <Grid Grid.Column="0"
-                        RowDefinitions="*,Auto"
+                        RowDefinitions="Auto,*,Auto"
                         Padding="8"
                         RowSpacing="8">
+                        <!-- Banner for background problems and connection notices -->
                         <Border Grid.Row="0"
+                                IsVisible="{Binding HasBanner}"
+                                Padding="12,8"
+                                StrokeThickness="0"
+                                BackgroundColor="#1565C0">
+                              <Border.Triggers>
+                                    <DataTrigger TargetType="Border"
+                                                 Binding="{Binding BannerIsError}"
+                                                 Value="True">
+                                          <Setter Property="BackgroundColor"
+                                                  Value="#C62828"/>
+                                    </DataTrigger>
+                              </Border.Triggers>
+                              <Grid ColumnDefinitions="*,Auto,Auto"
+                                    ColumnSpacing="12">
+                                    <Label Text="{Binding BannerText}"
+                                           TextColor="White"
+                                           FontSize="16"
+                                           VerticalOptions="Center"
+                                           LineBreakMode="WordWrap"/>
+                                    <Button Grid.Column="1"
+                                            Text="{x:Static strings:AppResources.Banner_Details}"
+                                            Command="{Binding OpenDiagnosticsCommand}"
+                                            BackgroundColor="Transparent"
+                                            TextColor="White"
+                                            BorderColor="White"
+                                            BorderWidth="1"/>
+                                    <Button Grid.Column="2"
+                                            Text="✕"
+                                            Command="{Binding DismissBannerCommand}"
+                                            BackgroundColor="Transparent"
+                                            TextColor="White"/>
+                              </Grid>
+                        </Border>
+                        <Border Grid.Row="1"
                                 Stroke="Black"
                                 StrokeThickness="1"
                                 BackgroundColor="White"
@@ -171,7 +206,7 @@
                         </Border>
                         <!-- Device-specific content, e.g. a status bar -->
                         <ContentView x:Name="DeviceContentHost"
-                                     Grid.Row="1"/>
+                                     Grid.Row="2"/>
                   </Grid>
                   <!-- Must share a parent Grid with the chart area and the table: it resizes its neighbouring columns -->
                   <controls:GridSplitter Grid.Column="1"

@@ -466,6 +466,32 @@
     <comment/>
   </data>
 
+  <!-- Banner above the chart -->
+  <data name="Banner_DeviceLost" xml:space="preserve">
+    <value>The connection to "{0}" was interrupted. Existing measurements are kept. As soon as the device is reconnected, it will be connected automatically.</value>
+    <comment>{0} = device name</comment>
+  </data>
+  <data name="Banner_Connecting" xml:space="preserve">
+    <value>Connecting "{0}" …</value>
+    <comment>{0} = device name</comment>
+  </data>
+  <data name="Banner_Reconnected" xml:space="preserve">
+    <value>"{0}" is connected again. Please set the operating mode and calibration again.</value>
+    <comment>{0} = device name</comment>
+  </data>
+  <data name="Banner_ConnectFailed" xml:space="preserve">
+    <value>"{0}" could not be connected. Use "Connect device" to try again.</value>
+    <comment>{0} = device name</comment>
+  </data>
+  <data name="Banner_NoData" xml:space="preserve">
+    <value>"{0}" no longer delivers measurement data. Please check the USB connection.</value>
+    <comment>{0} = device name</comment>
+  </data>
+  <data name="Banner_Details" xml:space="preserve">
+    <value>Details</value>
+    <comment/>
+  </data>
+
   <!-- Common Device Settings -->
   <data name="Device_DeviceType" xml:space="preserve">
     <value>Type:</value>
